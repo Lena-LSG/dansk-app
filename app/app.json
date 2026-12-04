@@ -11,7 +11,10 @@
     "android": {
       "package": "eu.lenagibson.dansk",
       "versionCode": 30000,
-      "adaptiveIcon": { "backgroundColor": "#0E1024", "foregroundImage": "./assets/adaptive-icon.png" },
+      "adaptiveIcon": {
+        "backgroundColor": "#0E1024",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
       "blockedPermissions": [
@@ -33,9 +36,28 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      ["expo-splash-screen", { "image": "./assets/icon.png", "imageWidth": 160, "backgroundColor": "#0E1024" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#0E1024"
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": false },
-    "extra": { "router": {} }
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "178e159c-85e9-421f-a78d-218b39e8bb88"
+      }
+    },
+    "owner": "lenalsg"
   }
 }
