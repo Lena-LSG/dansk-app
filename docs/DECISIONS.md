@@ -49,7 +49,7 @@ The old app's history (each answer of each session, with the session time) becom
 
 ## Exam and pass chance
 
-The simulation follows the real test: 45 questions in 45 minutes, 5 of them about values; passing needs 36 right overall and 4 of the 5 values questions. Exam answers are `practice`: they count for statistics, not for the schedule. The pass chance on the home screen is computed, not guessed: each question's chance of being remembered now (FSRS retrievability; 25 % for one never seen, the odds of guessing among four), averaged per kind, then the exact chance of meeting both pass rules on a random exam.
+The simulation follows the real test: 45 questions in 45 minutes, 5 of them about values; passing needs 36 right overall and 4 of the 5 values questions. Exam answers are `practice`: they count for statistics, not for the schedule. The pass chance on the home screen is computed, not guessed: each question's chance of being remembered now (FSRS retrievability; 25 % for one never seen, the odds of guessing among four), and the exact chance of meeting both pass rules over the random draw of questions (each question with its own chance, drawn without replacement), not an average per kind.
 
 ## Design
 
@@ -66,3 +66,7 @@ The 3.0 app stores its log in a new file (`dansk3.db` on Android, IndexedDB `dan
 ## Answer order
 
 The options of a question are shuffled every time it is shown, so a position can't be learned instead of the answer.
+
+## The web switch waits for sync
+
+On the web, 2.x progress lives only in Supabase. The one-time local import there carries the history only; the progress comes over when you sign in, from the sync step, which seeds cards independently of the local import (same deterministic ids, so it is idempotent). So `dansk.lenagibson.eu` moves to 3.0 only once sync has shipped: before that, a web learner would start with every card new.

@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/cards.ts";
 import type { StudyEvent } from "../src/events.ts";
-import { chanceRight, EXAM, examResult, passChance, pickExam } from "../src/exam.ts";
+import { chanceRight, drawDistribution, EXAM, examResult, passChance, pickExam } from "../src/exam.ts";
 import { seeded } from "../src/rng.ts";
 import { id, local } from "./helpers.ts";
 
@@ -26,6 +26,44 @@ describe("the exam", () => {
     expect(examResult(answers(44, 3)).passed).toBe(false);
     expect(examResult(answers(36, 4))).toMatchObject({ right: 36, total: 45, valuesRight: 4, valuesTotal: 5 });
     expect(examResult([]).passed).toBe(false);
+  });
+});
+
+/** Brute force: every subset of size n equally likely, Poisson-binomial within it. */
+function brute(ps: number[], n: number): number[] {
+  const out = new Array<number>(n + 1).fill(0);
+  let subsets = 0;
+  const rec = (start: number, chosen: number[]) => {
+    if (chosen.length === n) {
+      subsets++;
+      let dist = [1];
+      for (const i of chosen) {
+        const next = new Array<number>(dist.length + 1).fill(0);
+        dist.forEach((q, k) => { next[k]! += q * (1 - ps[i]!); next[k + 1]! += q * ps[i]!; });
+        dist = next;
+      }
+      dist.forEach((q, k) => { out[k]! += q; });
+      return;
+    }
+    for (let i = start; i < ps.length; i++) rec(i + 1, [...chosen, i]);
+  };
+  rec(0, []);
+  return out.map((x) => x / subsets);
+}
+
+describe("the draw distribution", () => {
+  it("equals brute force over every possible draw (property)", () => {
+    fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 1, maxLength: 9 }), fc.integer({ min: 0, max: 9 }), (ps, n) => {
+      const k = Math.min(n, ps.length);
+      const got = drawDistribution(ps, k), want = brute(ps, k);
+      got.forEach((x, i) => expect(x).toBeCloseTo(want[i]!, 10));
+    }));
+  });
+
+  it("differs from averaging when questions differ: 4 of 5 from 3 sure and 3 hopeless", () => {
+    // Exact: 4 right needs 4 sure ones among the 5 drawn, impossible with 3 sure: chance 0. An average of 0.5 says 19 %.
+    const d = drawDistribution([1, 1, 1, 0, 0, 0], 5);
+    expect(d[4]! + d[5]!).toBeCloseTo(0, 12);
   });
 });
 

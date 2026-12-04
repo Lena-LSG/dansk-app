@@ -46,15 +46,17 @@ export default function Exam() {
     setPhase("done");
   }, [qs, s.qLang, meta.exams, setMeta]);
 
+  const current = qs[i];
   useEffect(() => {
     if (phase !== "running") return;
     const id = setInterval(() => {
       const n = Date.now();
       setNow(n);
-      if (n >= endsAt) finish(answers, true);
+      // A choice made but not yet confirmed with Næste still counts.
+      if (n >= endsAt) finish(picked !== null && current ? [...answers, { q: current, picked }] : answers, true);
     }, 1000);
     return () => clearInterval(id);
-  }, [phase, endsAt, answers, finish]);
+  }, [phase, endsAt, answers, picked, current, finish]);
 
   const q = qs[i];
   const side = q?.[s.qLang];

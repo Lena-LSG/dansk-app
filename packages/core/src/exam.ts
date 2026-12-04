@@ -34,31 +34,49 @@ export function chanceRight(c: CardState | undefined, now: number, opts: Schedul
   return Math.max(0.25, scheduler(opts).get_retrievability(c.fsrs, new Date(now), false));
 }
 
-/** Distribution of the number of successes in `n` independent tries with chance `p` each. */
-function binomial(n: number, p: number): number[] {
-  let dist = [1];
-  for (let i = 0; i < n; i++) {
-    const next = new Array<number>(dist.length + 1).fill(0);
-    dist.forEach((q, k) => { next[k]! += q * (1 - p); next[k + 1]! += q * p; });
-    dist = next;
-  }
-  return dist;
+/**
+ * Distribution of the number right when `n` of these questions are drawn at random (without replacement) and each is
+ * answered right with its own chance. Exact: the draw is sequential sampling (question i is drawn with chance
+ * slots left / questions left), tracked jointly with the number right so far.
+ */
+export function drawDistribution(chances: readonly number[], n: number): number[] {
+  const N = chances.length;
+  const k = Math.min(n, N);
+  // dp[j][r]: chance of having drawn j questions so far, r of them right.
+  let dp = Array.from({ length: k + 1 }, () => new Array<number>(k + 1).fill(0));
+  dp[0]![0] = 1;
+  chances.forEach((p, i) => {
+    const next = dp.map((row) => [...row]);
+    for (let j = 0; j < k; j++) {
+      const take = (k - j) / (N - i); // chance this question is drawn, given j drawn so far
+      if (take <= 0) continue;
+      for (let r = 0; r <= j; r++) {
+        const w = dp[j]![r]!;
+        if (!w) continue;
+        next[j]![r]! -= w * take;
+        next[j + 1]![r + 1]! += w * take * p;
+        next[j + 1]![r]! += w * take * (1 - p);
+      }
+    }
+    dp = next;
+  });
+  return dp[k]!;
 }
 
 /**
- * Chance of passing a random exam today: average chance right per kind of question, then the exact chance that both
- * pass rules hold. Averages, not per-question odds, because which 45 questions come up is itself random.
+ * Chance of passing a random exam today, exactly: each question's own chance right, the random draw of 40 knowledge
+ * and 5 values questions, and both pass rules.
  */
 export function passChance(bank: readonly ExamQuestion[], cards: ReadonlyMap<string, CardState>, now: number, opts: SchedulerOptions = {}): number {
-  const avg = (qs: readonly ExamQuestion[]) => (qs.length ? qs.reduce((s, q) => s + chanceRight(cards.get(q.k), now, opts), 0) / qs.length : 0);
+  const odds = (qs: readonly ExamQuestion[]) => qs.map((q) => chanceRight(cards.get(q.k), now, opts));
   const vals = bank.filter((q) => q.values), know = bank.filter((q) => !q.values);
   const nv = Math.min(EXAM.values, vals.length), nk = Math.min(EXAM.questions - nv, know.length);
-  const dv = binomial(nv, avg(vals)), dk = binomial(nk, avg(know));
+  const dv = drawDistribution(odds(vals), nv), dk = drawDistribution(odds(know), nk);
   const needTotal = Math.ceil(((nv + nk) * EXAM.passTotal) / EXAM.questions), needValues = Math.min(EXAM.passValues, nv);
   let p = 0;
   dv.forEach((pv, v) => {
     if (v < needValues) return;
     dk.forEach((pk, k) => { if (v + k >= needTotal) p += pv * pk; });
   });
-  return Math.min(1, p);
+  return Math.min(1, Math.max(0, p));
 }
