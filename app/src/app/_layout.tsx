@@ -27,6 +27,9 @@ function Gate() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="session" options={{ gestureEnabled: false }} />
           <Stack.Screen name="exam" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="language" />
+          <Stack.Screen name="language-session" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="credits" />
           <Stack.Screen name="settings" options={{ presentation: "modal" }} />
         </Stack>
       ) : (

@@ -89,3 +89,12 @@ Choices in the build:
 - Multiple-choice wrong options share the answer's part of speech and grammatical form (a past tense against past tenses, a definite noun against definite nouns), close in frequency. Otherwise the grammar would give the answer away. They can still occasionally fit the sentence too; the English translation shown with the sentence decides.
 
 The sources are snapshotted into `data/sources/<lang>/`, trimmed to what the build reads (2.7 MB for Danish), with where each came from, when, its licence and checksum in `SOURCES.json`. Tatoeba's exports change every week and aren't archived, so without the snapshot the build couldn't be reproduced. With it the build is deterministic and CI rebuilds the deck and compares, byte for byte.
+
+## The language mode
+
+- **A daily target in answers, not a cap.** Every due word comes up, however many. New words fill the rest of the target (30 answers by default), at about two answers each (the first and the learning-step check). Past the target, "10 more new words" is always one tap away. Nothing stops you; the target only says when the day counts as done.
+- **First sight is multiple choice.** In typed mode a word never answered before is still four options: typing an unknown word is guessing, not recall. Once it has been shown, right or wrong, it is typed, retries included.
+- **What counts as right when typing.** *Almost* (æ typed as ae, å as aa) is right and shows the spelling; a typo (one slipped letter in a longer word) is wrong, so the word comes back. Spelling is part of knowing a word. The list of the deck's own word forms keeps *bager* from being an almost-*bæger*.
+- **A different sentence each time.** The sentence is chosen when the word comes up, never the one it was last reviewed in, and recorded with the answer (`context`).
+- **Credit where it is shown.** After each answer the sentence's Tatoeba number, author and translator are shown and link to the sentence. *Kilder og tak* in the settings lists every source with its licence, read from the deck itself so it can't drift from the data.
+- **One streak on the home screen, one per mode.** The home streak counts any study, test or language: the habit is the point. The language screen and the end of each session show that mode's own streak.

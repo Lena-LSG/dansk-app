@@ -10,8 +10,10 @@ import { useKeys } from "@/lib/useKeys";
 import { R, useTheme } from "@/theme";
 import { Icon } from "./Icon";
 
-export function QuestionView({ side, order, picked, reveal, onPick }: {
+export function QuestionView({ side, order, picked, reveal, onPick, sub }: {
   side: Side;
+  /** Under the question, before the options (a sentence's translation). */
+  sub?: ReactNode;
   /** Display order: order[i] is the index into side.options shown at position i. */
   order: readonly number[];
   picked: number | null;
@@ -23,6 +25,7 @@ export function QuestionView({ side, order, picked, reveal, onPick }: {
   return (
     <View style={{ gap: 14 }}>
       <Text accessibilityRole="header" style={[F.serif, { fontSize: 25, lineHeight: 31, letterSpacing: -0.3, color: c.ink, marginTop: 4 }]}>{side.q}</Text>
+      {sub}
       <View accessibilityRole="radiogroup" accessibilityLabel={t.quiz.options} style={{ gap: 8 }}>
         {order.map((opt, i) => {
           const isRight = opt === side.answer, isPicked = opt === picked;
@@ -96,8 +99,9 @@ export function Chip({ label, solid }: { label: string; solid?: boolean }) {
  * One question being asked: owns its shuffled option order, when it was shown, and the pick. Key it per showing, so a
  * question that comes back gets a new order and a fresh clock.
  */
-export function Ask({ side, reveal, onAnswer, children }: {
+export function Ask({ side, reveal, onAnswer, children, sub }: {
   side: Side;
+  sub?: ReactNode;
   reveal: boolean;
   onAnswer: (option: number, ms: number) => void;
   /** Rendered below the options once answered (verdict, explanation, the next button). */
@@ -117,7 +121,7 @@ export function Ask({ side, reveal, onAnswer, children }: {
   });
   return (
     <>
-      <QuestionView side={side} order={order} picked={picked} reveal={reveal} onPick={pick} />
+      <QuestionView side={side} order={order} picked={picked} reveal={reveal} onPick={pick} sub={sub} />
       {picked !== null && children?.(picked)}
     </>
   );
