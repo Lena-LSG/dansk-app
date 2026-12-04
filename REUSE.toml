@@ -20,3 +20,34 @@ path = "CODE_OF_CONDUCT.md"
 precedence = "override"
 SPDX-FileCopyrightText = "Contributor Covenant contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Language data: snapshots of the sources (scripts/data/lang/fetch.ts) and the decks built from them.
+[[annotations]]
+path = "data/sources/*/sentences.tsv.gz"
+precedence = "override"
+SPDX-FileCopyrightText = "Tatoeba contributors (https://tatoeba.org)"
+SPDX-License-Identifier = "LicenseRef-CC-BY-2.0-FR"
+
+[[annotations]]
+path = ["data/sources/*/forms.tsv.gz", "data/sources/*/lemmas.tsv.gz"]
+precedence = "override"
+SPDX-FileCopyrightText = "Wiktionary contributors, via kaikki.org"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "data/sources/*/treebank.tsv.gz"
+precedence = "override"
+SPDX-FileCopyrightText = "Universal Dependencies contributors; Danish Dependency Treebank, Matthias Buch-Kromann"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "data/sources/*/frequency.tsv.gz"
+precedence = "override"
+SPDX-FileCopyrightText = "Hermit Dave (FrequencyWords), from OpenSubtitles"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "assets/data/??.v*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Lena Gibson", "Tatoeba contributors", "Wiktionary contributors", "Universal Dependencies contributors", "Hermit Dave (FrequencyWords)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-CC-BY-2.0-FR"

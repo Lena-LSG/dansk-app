@@ -1,0 +1,74 @@
+[
+ {
+  "name": "Tatoeba",
+  "licence": "CC-BY-2.0-FR",
+  "use": "sentences and their English translations, with each sentence's id and author",
+  "url": "https://downloads.tatoeba.org/exports/per_language/dan/dan_sentences_detailed.tsv.bz2",
+  "fetched": "2026-12-04",
+  "sha256": "e967cc6efc739137441d2b4a6380a13e3f1cd637a920c7cbb552a26deade27d5",
+  "bytes": 1316031
+ },
+ {
+  "name": "Tatoeba",
+  "licence": "CC-BY-2.0-FR",
+  "use": "sentences and their English translations, with each sentence's id and author",
+  "url": "https://downloads.tatoeba.org/exports/per_language/dan/dan-eng_links.tsv.bz2",
+  "fetched": "2026-12-04",
+  "sha256": "3cc7693ad9bfac0b8447dcc5dfb1d13b5f00d5bc8da00cfd45387325e5eedb78",
+  "bytes": 326380
+ },
+ {
+  "name": "Tatoeba",
+  "licence": "CC-BY-2.0-FR",
+  "use": "sentences and their English translations, with each sentence's id and author",
+  "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_detailed.tsv.bz2",
+  "fetched": "2026-12-04",
+  "sha256": "a81306a6c9b2c69735604f55b1118a4eb578d6c08f3e8863eb00332235bd6f33",
+  "bytes": 35017075
+ },
+ {
+  "name": "Wiktionary (via kaikki.org)",
+  "licence": "CC-BY-SA-4.0",
+  "use": "word forms and their lemmas, parts of speech, English glosses",
+  "url": "https://kaikki.org/dictionary/Danish/kaikki.org-dictionary-Danish.jsonl",
+  "fetched": "2026-12-04",
+  "sha256": "148d57cf2c36f82bf1eb21769708d668492acb4abbaea888a8694afd675f25a5",
+  "bytes": 98996678
+ },
+ {
+  "name": "Universal Dependencies UD_Danish-DDT",
+  "licence": "CC-BY-SA-4.0",
+  "use": "which lemma an ambiguous word form usually is",
+  "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/master/da_ddt-ud-train.conllu",
+  "fetched": "2026-12-04",
+  "sha256": "82142edce62478a88465f0388a47a629626826d9f770f76d0928b9090ac2638d",
+  "bytes": 5137454
+ },
+ {
+  "name": "Universal Dependencies UD_Danish-DDT",
+  "licence": "CC-BY-SA-4.0",
+  "use": "which lemma an ambiguous word form usually is",
+  "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/master/da_ddt-ud-dev.conllu",
+  "fetched": "2026-12-04",
+  "sha256": "52e31ea1c1c2d159e927beecaf509e74bfdb39be014a60da2fd8cf73522005cb",
+  "bytes": 660005
+ },
+ {
+  "name": "Universal Dependencies UD_Danish-DDT",
+  "licence": "CC-BY-SA-4.0",
+  "use": "which lemma an ambiguous word form usually is",
+  "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Danish-DDT/master/da_ddt-ud-test.conllu",
+  "fetched": "2026-12-04",
+  "sha256": "d4365f42a2b6390dec74e9526156a19d5686d817112e2dda7e90bd4967c63ff8",
+  "bytes": 639325
+ },
+ {
+  "name": "FrequencyWords (OpenSubtitles 2018, Hermit Dave)",
+  "licence": "CC-BY-SA-4.0",
+  "use": "how common each word is",
+  "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/da/da_50k.txt",
+  "fetched": "2026-12-04",
+  "sha256": "6a83e4deb5e38d873b1ccfb4be4fb25903878c07c8522af708027ac8b540c6b1",
+  "bytes": 616396
+ }
+]
