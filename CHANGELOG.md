@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - 3.0 rebuild, step 1: an npm-workspaces monorepo with `@dansk/core`, a language-agnostic study engine in TypeScript: an append-only event log, FSRS card state derived by replay, session building (shuffled reviews, new cards spread among them, a learning-step second check), a 04:00 study-day rollover, answer judging with language profiles (Danish æ/ø/å typed as ae/oe/aa as "almost"; one slipped or swapped letter as a typo), streaks and statistics per mode and in total, and SM-2 → FSRS migration with deterministic, idempotent seed events.
-- Tests (Vitest with fast-check property tests), type-aware ESLint, a dependency audit with expiring exceptions, and CI on every push with SHA-pinned actions and a REUSE licence check. Dependabot with a two-week cooldown.
+- Tests (Vitest with fast-check property tests), type-aware ESLint, a dependency audit with expiring exceptions, and CI on every push with SHA-pinned actions and a REUSE licence check. Dependabot with a two-week cooldown for routine updates; security fixes are taken at once.
 - `docs/DECISIONS.md`.
 
 - Repository governance documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, and GitHub issue/pull request templates.

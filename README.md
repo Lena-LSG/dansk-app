@@ -34,7 +34,7 @@ npm run lint
 npm run audit     # high/critical advisories fail, unless accepted with a reason and an expiry
 ```
 
-CI runs all of these on every push, plus a REUSE licence check. Dependencies are pinned exactly and are at least two weeks old when added; install scripts are disabled (`.npmrc`).
+CI runs all of these on every push, plus a REUSE licence check. Dependencies are pinned exactly; routine updates wait two weeks, security fixes don't; install scripts are disabled (`.npmrc`).
 
 ## Migration
 

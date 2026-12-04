@@ -36,7 +36,7 @@ Anything touching authentication, the Supabase client configuration, environment
 
 Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run audit`; CI runs the same on every push. Logic belongs in `packages/core`, with tests: concrete cases for behaviour a person would notice, property tests (fast-check) for invariants such as "replaying a log in any order gives the same cards". Changes to scheduling or migration need a test that replays an existing log.
 
-New dependencies are pinned to an exact version at least two weeks old, under a free licence, and preferably from a European rather than an American or Chinese vendor where there is a real choice.
+New dependencies are pinned to an exact version at least two weeks old (security fixes excepted: take them at once, after checking the publisher and the diff), under a free licence, and preferably from a European rather than an American or Chinese vendor where there is a real choice.
 
 ## Pull requests
 

@@ -41,4 +41,4 @@ New code is GPL-3.0-only, like Kanjiskole. The 2.x code in `legacy/` stays under
 
 ## Dependencies
 
-Pinned exactly, at least two weeks old when added, free licences only, install scripts off. Where there is a real choice of vendor, prefer European over American or Chinese ones, and avoid British brands. Supabase stays. `npm run audit` fails on high/critical advisories unless one is accepted with a reason and an expiry date, so an exception can't be forgotten.
+Pinned exactly, free licences only, install scripts off. Routine updates wait two weeks (Dependabot cooldown), because hijacked releases are usually caught and pulled within days. Security fixes don't wait: a known hole is a bigger risk than a fresh release, so a fix is taken at once, after checking that it comes from the usual publisher and repository and that its diff is the advertised fix. Where there is a real choice of vendor, prefer European over American or Chinese ones, and avoid British brands. Supabase stays. `npm run audit` fails on high/critical advisories unless one is accepted with a reason and an expiry date, so an exception can't be forgotten.
