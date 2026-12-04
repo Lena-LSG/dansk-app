@@ -18,7 +18,8 @@ packages/core     Language-agnostic study engine (TypeScript, no UI): event log,
                   sessions, 04:00 study days, answer judging, streaks and statistics, SM-2 migration,
                   the exam rules and pass chance
 app/              The Expo app (web and Android): home, today's session, mock exam, questions,
-                  statistics, settings; local storage and the one-time import of the 2.x data
+                  statistics, the language mode, settings, sources and thanks; local storage and the
+                  one-time import of the 2.x data
 assets/data/      The question bank and the language decks as versioned JSON, built by scripts/data
 data/sources/     Snapshots of the language sources the decks are built from (scripts/data/lang/fetch.ts)
 legacy/           The 2.x app (MIT), untouched until 3.0 replaces it

@@ -19,8 +19,12 @@ export interface Settings {
   retention: number;
   /** What the home screen calls you; empty means no name. */
   name: string;
+  /** Answers a day the language mode aims for (due words always come, beyond it too). */
+  langTarget: number;
+  /** How language sessions ask: pick from four, or type the word. */
+  langMode: "mc" | "typed";
 }
-export const DEFAULT_SETTINGS: Settings = { uiLang: "da", qLang: "da", theme: "system", newPerDay: 10, retention: 0.9, name: "" };
+export const DEFAULT_SETTINGS: Settings = { uiLang: "da", qLang: "da", theme: "system", newPerDay: 10, retention: 0.9, name: "", langTarget: 30, langMode: "mc" };
 
 export interface ExamRun { at: number; right: number; total: number; valuesRight: number; valuesTotal: number; passed: boolean }
 

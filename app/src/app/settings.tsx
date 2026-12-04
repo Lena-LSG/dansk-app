@@ -35,6 +35,8 @@ export default function SettingsScreen() {
       <Card style={{ padding: 16, gap: 10 }}>
         <Label>{t.settings.newPerDay.toUpperCase()}</Label>
         <Segmented value={s.newPerDay} onChange={(v) => set("newPerDay", v)} options={[0, 5, 10, 15, 20, 30].map((v) => ({ value: v, label: String(v) }))} />
+        <Label style={{ marginTop: 6 }}>{t.settings.langTarget.toUpperCase()}</Label>
+        <Segmented value={s.langTarget} onChange={(v) => set("langTarget", v)} options={[10, 20, 30, 50, 80].map((v) => ({ value: v, label: String(v) }))} />
         <Label style={{ marginTop: 6 }}>{t.settings.retention.toUpperCase()}</Label>
         <Segmented value={s.retention} onChange={(v) => set("retention", v)} options={[0.85, 0.9, 0.95].map((v) => ({ value: v, label: `${Math.round(v * 100)} %` }))} />
         <Text style={[F.ui, { fontSize: 13, lineHeight: 19, color: c.muted }]}>{t.settings.retentionHelp}</Text>
@@ -42,6 +44,7 @@ export default function SettingsScreen() {
       <Card style={{ padding: 16, gap: 8 }}>
         <Label>{t.settings.about.toUpperCase()}</Label>
         <Text style={[F.ui, { fontSize: 14, lineHeight: 21, color: c.soft }]}>{t.settings.aboutBody}</Text>
+        <Button label={t.settings.credits} kind="secondary" onPress={() => router.push("/credits")} style={{ marginTop: 6 }} />
       </Card>
       <View style={{ marginTop: 4 }}>
         <Button label={t.settings.done} onPress={() => router.back()} />
