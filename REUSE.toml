@@ -47,6 +47,12 @@ SPDX-FileCopyrightText = "Hermit Dave (FrequencyWords), from OpenSubtitles"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
+path = "data/sources/*/tagged.tsv.gz"
+precedence = "override"
+SPDX-FileCopyrightText = "Tagged with spaCy da_core_news_md (Explosion; trained on the Danish Dependency Treebank); sentences by Tatoeba contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-CC-BY-2.0-FR"
+
+[[annotations]]
 path = "assets/data/??.v*.json"
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Lena Gibson", "Tatoeba contributors", "Wiktionary contributors", "Universal Dependencies contributors", "Hermit Dave (FrequencyWords)"]

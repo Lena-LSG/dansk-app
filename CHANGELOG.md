@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Language deck: a word form is now the word it is in each sentence, decided by a part-of-speech tagger, so "Det er en mine" is no longer a sentence for "min". Words get plainer first sentences ("Det er mig" rather than ones full of names).
 - The citizenship session no longer asks a question again after a right answer; a missed question comes back once, five to nine cards later. (Words keep their learning step.)
 - The Eksamen button was cut off on narrow phones.
 - Weak Spots now uses each question's spaced-repetition due date instead of its lifetime wrong-answer count, so a question drops off the list once it has actually been rescheduled, rather than staying flagged indefinitely.

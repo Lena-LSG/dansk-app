@@ -1,7 +1,8 @@
 // Takes a fresh snapshot of a language's sources and keeps only what the deck build reads, gzipped, in
 // data/sources/<lang>/, with SOURCES.json recording where each came from, when, its licence and checksum.
 // Run by hand when the data should be refreshed (npm run data:fetch -- da; OFFLINE=1 reuses the last downloads); the
-// build (build.ts) then works from the snapshot alone, so it is reproducible offline and checked in CI. Needs bunzip2 (Tatoeba ships .bz2).
+// build (build.ts) then works from the snapshot alone, so it is reproducible offline and checked in CI. Needs bunzip2 (Tatoeba ships .bz2) and Python
+// with spaCy and the language's model (requirements.txt; PYTHON=<interpreter> to choose one).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -124,6 +125,15 @@ const fw = { name: "FrequencyWords (OpenSubtitles 2018, Hermit Dave)", licence: 
 const freq = lines((await download(`https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/${L.frequency}/${L.frequency}_50k.txt`, "frequency.txt", fw)).toString("utf8"))
   .map((l) => l.split(" ")).map(([w, n]) => [w!, Number(n)] as const);
 save("frequency.tsv.gz", freq);
+
+// --- The tagger: which lemma and part of speech each word is in each sentence (tag.py, Python with spaCy).
+console.log(`tag with ${L.tagger.model} ${L.tagger.version}`);
+execFileSync(process.env.PYTHON ?? "python3", [new URL("tag.py", import.meta.url).pathname, out.pathname, L.tagger.model], { stdio: "inherit" });
+fetched.push({
+  name: `spaCy ${L.tagger.model} ${L.tagger.version}`, url: L.tagger.url, licence: L.tagger.licence,
+  use: "which word each form is in each sentence (lemma and part of speech)",
+  fetched: previous.find((p) => p.url === L.tagger.url)?.fetched ?? today, sha256: L.tagger.sha256, bytes: L.tagger.bytes,
+});
 
 writeFileSync(new URL("SOURCES.json", out), JSON.stringify(fetched, null, 1) + "\n");
 console.log(`snapshot written to ${out.pathname}`);

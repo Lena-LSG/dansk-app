@@ -41,7 +41,7 @@ npm run audit     # high/critical advisories fail, unless accepted with a reason
 npm run web       # the app in a browser
 ```
 
-Language decks: `npm run data:fetch -- da` takes a fresh snapshot of the sources (Tatoeba, Wiktionary, a treebank, a frequency list; only when the data should be refreshed), and `npm run data:deck -- da` builds `assets/data/da.v1.json` from the snapshot. A new language is an entry in `scripts/data/lang/config.ts` and a profile in the core.
+Language decks: `npm run data:fetch -- da` takes a fresh snapshot of the sources (Tatoeba, Wiktionary, a treebank, a frequency list) and tags every sentence with spaCy (only when the data should be refreshed; needs Python, see `scripts/data/lang/requirements.txt`), and `npm run data:deck -- da` builds `assets/data/da.v1.json` from the snapshot. A new language is an entry in `scripts/data/lang/config.ts` and a profile in the core.
 
 CI runs all of these on every push, plus web and Android bundles, a check that the question data and the decks are exactly what their scripts build, and a REUSE licence check. Dependencies are pinned exactly; routine updates wait two weeks, security fixes don't; install scripts are disabled (`.npmrc`).
 

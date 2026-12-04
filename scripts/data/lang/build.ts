@@ -1,11 +1,13 @@
 // Builds a language deck (assets/data/<lang>.v1.json) from the snapshot in data/sources/<lang>/ (see fetch.ts):
 //
-// 1. Every word form gets one lemma: Wiktionary lists which lemmas a form can belong to; the treebank says which one
-//    it usually is in running text; failing that, the lemma whose other forms are more common wins.
+// 1. Every word form gets one lemma for ranking: Wiktionary lists which lemmas a form can belong to; the treebank says
+//    which one it usually is in running text; failing that, the lemma whose other forms are more common wins. In a
+//    sentence, though, the tagger (tagged.tsv.gz, see tag.py) decides: "mine" in "Det er en mine" is the noun, not a
+//    form of "min". A form that could be more than one word and wasn't tagged is left out of that sentence's words.
 // 2. Lemmas are ranked by how common their forms are in subtitles, the order they are taught in. Names, symbols and
 //    words Wiktionary only knows as vulgar are left out.
 // 3. Each lemma gets up to five Tatoeba sentences that have an English translation and contain it exactly once,
-//    preferring sentences whose other words are no harder than it, then short ones: you meet a new word among words
+//    preferring sentences whose other words are no harder than it, then fewer names, then short ones: you meet a new word among words
 //    you already know.
 // 4. Each sentence gets three wrong options of the same part of speech and, where possible, the same ending, close
 //    in frequency, so multiple choice tests the word, not the grammar around it.
@@ -24,6 +26,7 @@ const PER_WORD = 5;
 const MIN_SENTENCES = 2;
 const TEACH = new Set(["noun", "verb", "adj", "adv", "prep", "pron", "conj", "det", "num", "intj", "particle", "article", "postp"]);
 const UNKNOWN = 1e6;
+const NAME_COST = 500;
 
 // --- 1. Forms → lemma.
 const freq = new Map(read("frequency.tsv.gz").map(([w, n]) => [w!, Number(n)]));
@@ -102,6 +105,29 @@ const rank = new Map(ranked.map((l, i) => [l, i]));
 const posOf = (lemma: string) => [...lemmaPos.get(lemma)!].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]![0];
 
 // --- 3. Sentences.
+// The tagger's reading of each word in each sentence: start offset → lemma and Universal Dependencies tag.
+const tagged = new Map<number, Map<number, { lemma: string; upos: string }>>();
+for (const [id, ...words] of read("tagged.tsv.gz")) {
+  const m = new Map<number, { lemma: string; upos: string }>();
+  for (const w of words) {
+    const [start, , lemma, upos] = w.split(",");
+    m.set(Number(start), { lemma: lemma!.toLowerCase(), upos: upos! });
+  }
+  tagged.set(Number(id), m);
+}
+/**
+ * Which word a form is in this sentence: the Wiktionary reading that agrees with the tagger, part of speech first
+ * (the tagger leaves capitalised words unlemmatised, "Mine" DET, but its tag is still right), then lemma; null if no
+ * reading agrees. Untagged, only a form that can be just one word.
+ */
+function lemmaIn(form: string, tag: { lemma: string; upos: string } | undefined): { lemma: string; pos: string } | null {
+  const c = candidates.get(form) ?? [];
+  if (!tag) return new Set(c.map((x) => x.lemma)).size === 1 ? lemmaOf(form) : null;
+  const poss = UPOS[tag.upos] ?? [];
+  const fit = (x: { lemma: string; pos: string }) => (poss.includes(x.pos) ? 2 : 0) + (x.lemma.toLowerCase() === tag.lemma ? 1 : 0);
+  const best = [...c].sort((a, b) => fit(b) - fit(a) || weight(b.lemma, "") - weight(a.lemma, "") || (a.lemma < b.lemma ? -1 : a.lemma > b.lemma ? 1 : a.pos < b.pos ? -1 : 1))[0];
+  return best && fit(best) > 0 ? best : null;
+}
 interface Token { start: number; len: number; form: string; lemma: string | null; name: boolean }
 interface Sent { id: number; t: string; by: string; enId: number; en: string; enBy: string; tokens: Token[] }
 const WORD = /\p{L}(?:[\p{L}'’-]*\p{L})?/gu;
@@ -109,11 +135,14 @@ const sentences: Sent[] = [];
 for (const [id, t, by, enId, en, enBy] of read("sentences.tsv.gz")) {
   if (t!.length > 100 || /\d/.test(t!)) continue;
   const tokens: Token[] = [];
+  const tags = tagged.get(Number(id));
   for (const m of t!.matchAll(WORD)) {
     const form = m[0].toLowerCase();
-    const x = lemmaOf(form);
+    const tag = tags?.get(m.index);
+    const x = lemmaIn(form, tag);
     const capital = m[0][0] !== form[0] && m.index > 0;
-    tokens.push({ start: m.index, len: m[0].length, form, lemma: x && teachable(x) ? x.lemma : null, name: capital || x?.pos === "name" });
+    // The tagger calls unknown lowercase words names too ("Tom er kosmonaut"); a name here is written with a capital.
+    tokens.push({ start: m.index, len: m[0].length, form, lemma: x && teachable(x) ? x.lemma : null, name: capital || x?.pos === "name" || (tag?.upos === "PROPN" && m[0][0] !== form[0]) });
   }
   if (tokens.length < 3 || tokens.length > 14) continue;
   if (tokens.filter((k) => !k.lemma && !k.name).length > 1) continue;
@@ -139,9 +168,10 @@ for (const lemma of ranked) {
   const options = (byLemma.get(lemma) ?? []).flatMap((s) => {
     const hits = s.tokens.filter((k) => k.lemma === lemma);
     if (hits.length !== 1 || hits[0]!.name) return [];
-    const hardest = Math.max(0, ...s.tokens.filter((k) => k !== hits[0] && !k.name).map((k) => (k.lemma ? rank.get(k.lemma) ?? UNKNOWN : UNKNOWN)));
-    return [{ s, tok: hits[0]!, cost: Math.max(hardest, r) }];
-  }).sort((a, b) => a.cost - b.cost || a.s.tokens.length - b.s.tokens.length || a.s.id - b.s.id);
+    // A name is easy to read but teaches nothing: it counts like a fairly common word, so "Det er mig" beats "Sami er DJ'en".
+    const hardest = Math.max(0, ...s.tokens.filter((k) => k !== hits[0]).map((k) => (k.name ? NAME_COST : k.lemma ? rank.get(k.lemma) ?? UNKNOWN : UNKNOWN)));
+    return [{ s, tok: hits[0]!, cost: Math.max(hardest, r), names: s.tokens.filter((k) => k.name).length }];
+  }).sort((a, b) => a.cost - b.cost || a.names - b.names || a.s.tokens.length - b.s.tokens.length || a.s.id - b.s.id);
   // Not five times the same sentence shape: one sentence text per word.
   // Not the same sentence twice with one word swapped ("Hvor er hans/hendes familie?").
   const picks: { s: Sent; tok: Token }[] = [];
@@ -205,7 +235,7 @@ const words: DeckWord[] = chosen.map((w) => {
 
 const sources = (JSON.parse(readFileSync(new URL("SOURCES.json", dir), "utf8")) as { name: string; url: string; licence: string; use: string; fetched: string }[])
   .filter((s, i, a) => a.findIndex((x) => x.name === s.name) === i)
-  .map(({ name, url, licence, use, fetched }) => ({ name, url: name.startsWith("Tatoeba") ? "https://tatoeba.org" : url, licence, use, fetched }));
+  .map(({ name, url, licence, use, fetched }) => ({ name, url: name.startsWith("Tatoeba") ? "https://tatoeba.org" : name.startsWith("spaCy") ? "https://spacy.io/models/da" : url, licence, use, fetched }));
 const deck: Deck = { version: 1, lang: L.code, licence: "CC-BY-SA-4.0", sources, words, sentences: out };
 const problems = checkDeck(deck);
 if (problems.length) {

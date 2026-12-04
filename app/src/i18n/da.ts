@@ -126,6 +126,7 @@ export const da = {
       Wiktionary: "ordenes bøjninger og grundformer, ordklasser og engelske betydninger",
       "Universal Dependencies": "hvilken grundform en tvetydig ordform som regel har",
       FrequencyWords: "hvor almindeligt hvert ord er",
+      spaCy: "hvilket ord hver ordform er i hver sætning (grundform og ordklasse)",
     } as Record<string, string>,
   },
   lang: { da: "Dansk", en: "English" },

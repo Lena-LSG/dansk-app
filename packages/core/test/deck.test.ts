@@ -41,6 +41,13 @@ describe("checkDeck", () => {
       expect(/\p{L}/u.test(t[start - 1] ?? " ") || /\p{L}/u.test(t[start + len] ?? " ")).toBe(false);
     }
   });
+
+  it("a form is the word it is in that sentence: \"en mine\" is the noun, not \"min\"", () => {
+    const d = JSON.parse(readFileSync(new URL("../../../assets/data/da.v1.json", import.meta.url), "utf8")) as Deck;
+    const sentencesOf = (l: string) => d.words.find((w) => w.l === l)!.c.map(([s]) => d.sentences[s]!.t);
+    expect(sentencesOf("min").some((t) => /\ben mine\b/i.test(t))).toBe(false);
+    expect(sentencesOf("mine").some((t) => /\ben mine\b/i.test(t))).toBe(true);
+  });
 });
 
 describe("pickCloze", () => {

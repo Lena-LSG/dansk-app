@@ -70,5 +70,14 @@
   "fetched": "2026-12-04",
   "sha256": "6a83e4deb5e38d873b1ccfb4be4fb25903878c07c8522af708027ac8b540c6b1",
   "bytes": 616396
+ },
+ {
+  "name": "spaCy da_core_news_md 3.8.0",
+  "url": "https://github.com/explosion/spacy-models/releases/download/da_core_news_md-3.8.0/da_core_news_md-3.8.0-py3-none-any.whl",
+  "licence": "CC-BY-SA-4.0",
+  "use": "which word each form is in each sentence (lemma and part of speech)",
+  "fetched": "2026-12-04",
+  "sha256": "884380bf67bc587a8ddb829781a275f8dae488093cb457d346cc0808ea2eb355",
+  "bytes": 42185382
  }
 ]
