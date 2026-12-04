@@ -1,0 +1,22 @@
+# Machine-readable licensing (https://reuse.software). `reuse lint` must pass; CI checks it.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Lena Gibson"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# The 2.x app, kept as released (MIT, including an outside contribution) until the rebuild reaches parity.
+[[annotations]]
+path = "legacy/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Lena Gibson", "DANSK contributors"]
+SPDX-License-Identifier = "MIT"
+
+# The Contributor Covenant, used under its own licence.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

@@ -1,0 +1,4 @@
+{
+  "$comment": "Advisories we knowingly accept. Each needs a reason and an expiry; scripts/audit.ts fails once it lapses.",
+  "accepted": []
+}

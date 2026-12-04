@@ -8,7 +8,7 @@ For anything beyond a trivial fix (typos, small copy changes), please open an is
 
 ## Development setup
 
-Follow the [Setup](README.md#setup) and [Development](README.md#development) sections of the README. You will need your own Supabase project to run the app end-to-end; the bundled fallback question set lets you exercise most of the UI without one.
+Follow the [Development](README.md#development) section of the README. The core needs nothing but Node 22; the app will work offline without a Supabase project.
 
 ## Branching and commits
 
@@ -26,7 +26,7 @@ Follow the [Setup](README.md#setup) and [Development](README.md#development) sec
 
 ## Security-sensitive changes
 
-Anything touching authentication, the Supabase client configuration, environment variable handling, or the sync/offline cache in `src/db.js` should be treated as security-sensitive. In particular:
+Anything touching authentication, the Supabase client configuration, environment variable handling, or the sync code should be treated as security-sensitive. In particular:
 
 - Never commit a `.env` file, an API key, or any other secret.
 - Never widen a database permission or Row Level Security policy without explaining why in the pull request description.
@@ -34,11 +34,9 @@ Anything touching authentication, the Supabase client configuration, environment
 
 ## Testing before submitting
 
-There is no automated test suite for this project yet. At minimum, before opening a pull request:
+Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run audit`; CI runs the same on every push. Logic belongs in `packages/core`, with tests: concrete cases for behaviour a person would notice, property tests (fast-check) for invariants such as "replaying a log in any order gives the same cards". Changes to scheduling or migration need a test that replays an existing log.
 
-- Run the app on a physical device or emulator and exercise the affected screens.
-- Confirm `npm audit` and `npx expo-doctor` report no new issues.
-- If your change touches the offline cache or sync queue, test with the device offline as well as online.
+New dependencies are pinned to an exact version at least two weeks old (security fixes excepted: take them at once, after checking the publisher and the diff), under a free licence, and preferably from a European rather than an American or Chinese vendor where there is a real choice.
 
 ## Pull requests
 
