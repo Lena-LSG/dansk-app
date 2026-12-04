@@ -17,20 +17,27 @@ export interface Sm2ProgressRow {
   last_seen?: number | string | null;
 }
 
-const ms = (t: number | string | null | undefined, fallback: number) =>
-  t === null || t === undefined ? fallback : typeof t === "number" ? t : Number.isFinite(Date.parse(t)) ? Date.parse(t) : fallback;
+const ms = (t: number | string | null | undefined): number | undefined =>
+  typeof t === "number" ? (Number.isFinite(t) ? t : undefined) : typeof t === "string" && Number.isFinite(Date.parse(t)) ? Date.parse(t) : undefined;
 
-export function sm2Seeds(userId: string, rows: readonly Sm2ProgressRow[], now: number): Sm2SeedEvent[] {
+/**
+ * The seed events for a user's old progress rows. Every field comes from the row alone, never from the device's
+ * clock: two devices migrating the same row must write the same event, or the copies of one id could differ.
+ */
+export function sm2Seeds(userId: string, rows: readonly Sm2ProgressRow[]): Sm2SeedEvent[] {
   return rows
     .filter((r) => Number.isFinite(r.n) && Number.isFinite(r.ef) && Number.isFinite(r.interval))
     .map((r) => {
-      const due = ms(r.due, now);
+      // An unreadable due date makes the card due at once (replay never schedules it before the seed).
+      const due = ms(r.due) ?? 0;
+      // Seeded at the old card's last review: recorded, else implied by SM-2 (due = last review + interval), and
+      // never after the due date it set.
+      const at = Math.min(ms(r.last_seen) ?? due - r.interval * 864e5, due);
       return {
         id: `sm2:${userId}:${r.question_id}`,
         t: "sm2-seed" as const,
         k: questionKey(r.question_id),
-        // Seeded at the old card's last review when known, else now: the due date is what carries over.
-        at: Math.min(ms(r.last_seen, now), now),
+        at,
         n: r.n, ef: r.ef, interval: r.interval, due,
         wrong: r.wrong ?? 0, seen: r.seen ?? 0,
       };

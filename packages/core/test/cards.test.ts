@@ -51,6 +51,8 @@ describe("cards from the event log", () => {
   });
 });
 
+const realNow = Date.now;
+
 describe("SM-2 → FSRS migration", () => {
   const now = local(2026, 12, 4);
   it("keeps the due date and makes a known card a review card, harder when the ease was low", () => {
@@ -71,18 +73,35 @@ describe("SM-2 → FSRS migration", () => {
       { question_id: 1, n: 3, ef: 2.5, interval: 15, due: new Date(now + 5 * 864e5).toISOString(), wrong: 1, seen: 4, last_seen: new Date(now - 10 * 864e5).toISOString() },
       { question_id: 2, n: 0, ef: 2.3, interval: 1, due: now, wrong: 2, seen: 2 },
     ];
-    const seeds = sm2Seeds("u1", rows, now);
-    const cards = replay([...seeds, ...sm2Seeds("u1", rows, now)].filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i));
+    const seeds = sm2Seeds("u1", rows);
+    const cards = replay([...seeds, ...sm2Seeds("u1", rows)].filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i));
     expect(cards.size).toBe(2);
     expect(cards.get("q:1")).toMatchObject({ seen: 4, wrong: 1 });
     expect(stage(cards.get("q:1"))).toBe(2);
     expect(new Set(seeds.map((e) => e.id)).size).toBe(2);
-    expect(sm2Seeds("u1", rows, now).map((e) => e.id)).toEqual(seeds.map((e) => e.id));
+    expect(sm2Seeds("u1", rows).map((e) => e.id)).toEqual(seeds.map((e) => e.id));
+  });
+
+  it("two devices migrating the same rows, at any time, write identical events (property)", () => {
+    fc.assert(fc.property(
+      fc.array(fc.record({
+        question_id: fc.integer({ min: 1, max: 300 }), n: fc.integer({ min: 0, max: 12 }), ef: fc.double({ min: 1.3, max: 3, noNaN: true }),
+        interval: fc.integer({ min: 0, max: 400 }), due: fc.oneof(fc.integer({ min: 0, max: 2e12 }), fc.constant("not a date")),
+        last_seen: fc.option(fc.integer({ min: 0, max: 2e12 })),
+      }), { maxLength: 10 }),
+      fc.integer({ min: 0, max: 2e12 }),
+      (rows, skew) => {
+        const a = sm2Seeds("u1", rows);
+        Date.now = () => skew; // nothing may depend on the clock
+        try { expect(sm2Seeds("u1", rows)).toEqual(a); } finally { Date.now = realNow; }
+        for (const e of a) expect(e.at).toBeLessThanOrEqual(e.due);
+      },
+    ));
   });
 
   it("real FSRS reviews win over a carried-over state", () => {
     const k = questionKey(1);
-    const seed = sm2Seeds("u1", [{ question_id: 1, n: 5, ef: 2.5, interval: 40, due: now + 40 * 864e5 }], now - 864e5);
+    const seed = sm2Seeds("u1", [{ question_id: 1, n: 5, ef: 2.5, interval: 40, due: now + 40 * 864e5 }]);
     const cards = replay([review(k, now - 2 * 864e5, false), ...seed]);
     expect(cards.get(k)!.seen).toBe(1);
   });

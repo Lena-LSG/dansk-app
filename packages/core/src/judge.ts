@@ -8,13 +8,13 @@ export type Verdict =
   | { ok: true; how: "exact"; expected: string; got: string }
   /** Right once special letters are read the keyboard-less way (boeger or boger for bøger), unless that spelling is another word. */
   | { ok: true; how: "almost"; expected: string; got: string; letters: string[] }
-  /** One letter wrong, missing or extra in a word of five letters or more. */
+  /** One letter wrong, missing or extra, or two neighbours swapped, in a word of five letters or more. */
   | { ok: false; how: "typo"; expected: string; got: string }
   | { ok: false; how: "wrong"; expected: string; got: string };
 
-/** Lower case, NFC, trimmed, inner whitespace collapsed, surrounding punctuation dropped. */
+/** Lower case (independent of the device locale: Turkish would turn I into ı), NFC, trimmed, inner whitespace collapsed, surrounding punctuation dropped. */
 export function normalize(s: string): string {
-  return s.normalize("NFC").toLocaleLowerCase().trim().replace(/\s+/g, " ").replace(/^[\s.,;:!?¡¿"'«»()-]+|[\s.,;:!?¡¿"'«»()-]+$/g, "");
+  return s.normalize("NFC").toLowerCase().trim().replace(/\s+/g, " ").replace(/^[\s.,;:!?¡¿"'«»()-]+|[\s.,;:!?¡¿"'«»()-]+$/g, "");
 }
 
 /** Every way `expected` can be typed without the language's special letters (bøger → boger, boeger). */

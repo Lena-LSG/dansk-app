@@ -25,6 +25,11 @@ describe("judging typed Danish", () => {
     expect(judge("by", ["bo"], DANISH)).toMatchObject({ ok: false, how: "wrong" });
   });
 
+  it("lower-cases without the device locale (Turkish would make I into ı)", () => {
+    expect(normalize("Is")).toBe("is");
+    expect(judge("IS", ["is"], DANISH)).toMatchObject({ ok: true, how: "exact" });
+  });
+
   it("swapped neighbouring letters are one edit", () => {
     expect(distance("bøgre", "bøger", 3)).toBe(1);
     expect(distance("kitten", "sitting", 5)).toBe(3);

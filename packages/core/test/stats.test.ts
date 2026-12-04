@@ -24,6 +24,16 @@ describe("statistics", () => {
     expect(streak(l, now)).toBe(3);
   });
 
+  it("a streak survives the nights the clocks change", () => {
+    // Copenhagen springs forward on 28 March 2027 (a 23-hour day) and falls back on 31 October 2027 (25 hours).
+    const spring = [26, 27, 28].map((d) => r("q:1", local(2027, 3, d, 9)));
+    expect(streak(spring, local(2027, 3, 28, 4, 30))).toBe(3);
+    expect(streak(spring.slice(0, 2), local(2027, 3, 28, 4, 30))).toBe(2);
+    const autumn = [29, 30, 31].map((d) => r("q:1", local(2027, 10, d, 9)));
+    expect(streak(autumn, local(2027, 10, 31, 23, 30))).toBe(3);
+    expect(streak(autumn.slice(0, 2), local(2027, 11, 1, 3, 59))).toBe(2);
+  });
+
   it("retention only counts cards seen before", () => {
     expect(retention(log, 0, isWordKey)).toBe(0);
     expect(retention(log, 0, isQuestionKey)).toBe(1);

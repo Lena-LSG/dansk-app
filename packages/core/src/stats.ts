@@ -1,6 +1,6 @@
 // Statistics over the log, for any mode or language (pass `include` to narrow it). Exam practice is counted as
 // activity but, like in the schedule, not as reviews of what is known.
-import { DEFAULT_ROLLOVER, studyDay } from "./day.ts";
+import { addStudyDays, DEFAULT_ROLLOVER, studyDay } from "./day.ts";
 import type { ReviewEvent, StudyEvent } from "./events.ts";
 
 const answers = (events: readonly StudyEvent[], include: (k: string) => boolean) =>
@@ -10,9 +10,10 @@ const answers = (events: readonly StudyEvent[], include: (k: string) => boolean)
 export function streak(events: readonly StudyEvent[], now: number, include: (k: string) => boolean = () => true, rolloverHour = DEFAULT_ROLLOVER): number {
   const days = new Set(answers(events, include).map((e) => studyDay(e.at, rolloverHour)));
   let n = 0;
+  // Step by local study days, not 24 hours: around a DST change a day is 23 or 25 hours long.
   let t = now;
-  if (!days.has(studyDay(t, rolloverHour))) t -= 864e5;
-  while (days.has(studyDay(t, rolloverHour))) { n++; t -= 864e5; }
+  if (!days.has(studyDay(t, rolloverHour))) t = addStudyDays(t, -1, rolloverHour);
+  while (days.has(studyDay(t, rolloverHour))) { n++; t = addStudyDays(t, -1, rolloverHour); }
   return n;
 }
 
