@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { replay } from "../src/cards.ts";
 import type { StudyEvent } from "../src/events.ts";
-import { chanceRight, drawDistribution, EXAM, examResult, passChance, pickExam } from "../src/exam.ts";
+import { chanceRight, drawDistribution, EXAM, examOutlook, examResult, passChance, pickExam } from "../src/exam.ts";
 import { seeded } from "../src/rng.ts";
 import { id, local } from "./helpers.ts";
 
@@ -69,6 +69,19 @@ describe("the draw distribution", () => {
 
 describe("pass chance", () => {
   const now = local(2026, 12, 4);
+  it("outlook: nothing known is a quarter of each exam expected right, every question unseen", () => {
+    const o = examOutlook(bank, new Map(), now);
+    expect(o.of).toBe(EXAM.questions);
+    expect(o.need).toBe(EXAM.passTotal);
+    expect(o.needValues).toBe(EXAM.passValues);
+    expect(o.expected).toBeCloseTo(EXAM.questions / 4, 9);
+    expect(o.expectedValues).toBeCloseTo(EXAM.values / 4, 9);
+    expect(o.unseen).toBe(bank.length);
+    // A 2.x card seen but never right (SM-2 n = 0, so no FSRS reps) has been answered: not unseen.
+    const migrated = replay([{ id: "s", t: "sm2-seed", k: bank[0]!.k, at: now - 864e5, n: 0, ef: 2.5, interval: 0, due: now, wrong: 3, seen: 3 }]);
+    expect(examOutlook(bank, migrated, now).unseen).toBe(bank.length - 1);
+  });
+
   it("is tiny when nothing is known (guessing) and high when everything was just answered right", () => {
     expect(passChance(bank, new Map(), now)).toBeLessThan(1e-6);
     const log: StudyEvent[] = bank.flatMap((q) => [0, 3, 12].map((d) => ({ id: id(), t: "review" as const, k: q.k, at: now - (20 - d) * 864e5, ex: "mc", ok: true, grade: 3 as const })));

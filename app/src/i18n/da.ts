@@ -10,6 +10,7 @@ export const da = {
     practise: "Øv svage spørgsmål",
     streak: "STIME", days: (n: number): string => (n === 1 ? "dag" : "dage"),
     passChance: "BESTÅ-CHANCE",
+    passWhy: "Sådan regnes den",
     tracks: "DINE SPOR",
     test: "Indfødsretsprøven",
     testWaiting: (n: number) => `${n} venter`,
@@ -64,6 +65,11 @@ export const da = {
     examLine: (r: number, n: number, passed: boolean) => `${r}/${n} · ${passed ? "bestået" : "ikke bestået"}`,
     noExams: "Ingen endnu. Prøv en, når du er klar.",
     none: "—",
+    all: "Alt", known: "Sidder",
+    outlook: (exp: number, of: number, need: number) => `Tog du en tilfældig prøve nu, ville du forventeligt få ${exp} af ${of} rigtige. Der skal ${need} til.`,
+    how: (need: number, of: number, needValues: number) => `Bestå-chancen er sandsynligheden for mindst ${need} af ${of} rigtige og mindst ${needValues} af 5 værdispørgsmål på en tilfældig prøve i dag. For hvert spørgsmål regner appen ud, hvor sandsynligt det er, at du husker svaret lige nu, ud fra hvornår og hvor godt du har svaret før (FSRS). Alle mulige prøver regnes igennem præcist, ikke som et gennemsnit.`,
+    unseen: (n: number, of: number) => `${n} af de ${of} spørgsmål har du aldrig svaret på. De tæller som et gæt mellem fire svar: 25\u00a0%.`,
+    raise: "Chancen stiger, når flere spørgsmål sidder, og falder lidt, når du holder pause, fordi man glemmer.",
   },
   settings: {
     title: "Indstillinger",
@@ -78,6 +84,12 @@ export const da = {
     about: "Om DANSK",
     aboutBody: "Fri software under GPL-3.0. Dine svar gemmes på denne enhed. Planlægning med FSRS (ts-fsrs, MIT). Skrifttyper: Manrope og Fraunces (SIL Open Font License).",
     done: "Færdig",
+  },
+  words: {
+    group: (from: number, to: number) => `Ord ${from}–${to}`,
+    rank: (n: number) => `nr. ${n} efter hyppighed`,
+    pos: (p: string) => ({ noun: "navneord", verb: "udsagnsord", adj: "tillægsord", adv: "biord", prep: "forholdsord", pron: "stedord", conj: "bindeord", num: "talord", intj: "udråbsord", det: "kendeord", particle: "partikel" } as Record<string, string>)[p] ?? p,
+    credit: (id: number, by: string) => `Tatoeba #${id} · ${by}`,
   },
   sprog: {
     chip: "Dansk",

@@ -85,12 +85,14 @@ export default function Home() {
             </Text>
           </View>
           <View style={{ width: 1, backgroundColor: c.line, marginVertical: 14 }} />
-          <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 18, gap: 2 }}>
+          <Pressable accessibilityRole="button" accessibilityHint={t.home.passWhy} onPress={() => router.navigate("/stats")}
+            style={({ pressed }) => ({ flex: 1, paddingVertical: 16, paddingHorizontal: 18, gap: 2, opacity: pressed ? 0.7 : 1 })}>
             <Label>{t.home.passChance}</Label>
             <Text style={[F.uiBlack, { fontSize: 30, lineHeight: 36, color: c.ink }]}>
               {Math.round(chance * 100)} <Text style={[F.uiMedium, { fontSize: 14, color: c.muted }]}>%</Text>
             </Text>
-          </View>
+            <Text style={[F.uiBold, { fontSize: 12, color: c.redText }]}>{t.home.passWhy} →</Text>
+          </Pressable>
         </Card>
 
         {meta.legacy.cards > 0 && started <= meta.legacy.cards && (

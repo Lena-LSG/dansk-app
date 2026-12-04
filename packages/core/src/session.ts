@@ -14,7 +14,17 @@ export interface Item {
   fresh?: boolean;
   /** A new card's second check in this session (answered right once already). */
   check?: boolean;
+  /** A missed card's one retry in a "once" session. */
+  retry?: boolean;
 }
+
+/**
+ * How a session brings cards back. "steps" (the default; words): a miss returns two to four cards later, as often as
+ * it's missed, and a new card answered right is checked once more. "once" (multiple-choice facts, like the citizenship
+ * questions): no extra check after a right answer, and a miss returns once, five to nine cards later. With four fixed
+ * options, seeing the same question again two cards on tests the last screen, not memory; FSRS brings it back.
+ */
+export type Pace = "steps" | "once";
 
 /** Keys due today within a mode (or language), soonest first. */
 export function dueKeys(cards: ReadonlyMap<string, CardState>, now: number, include: (k: string) => boolean, rolloverHour = DEFAULT_ROLLOVER): string[] {
@@ -82,14 +92,18 @@ export const afterIntro = (q: readonly Item[], rng: Rng = Math.random): Item[] =
  * After an answer: drop the head. A miss comes back two to four cards later. A new card answered right for the first
  * time comes back once more, five to nine cards later, before FSRS takes over: a learning step.
  */
-export const afterAnswer = (q: readonly Item[], again: boolean, rng: Rng = Math.random): Item[] => {
+export const afterAnswer = (q: readonly Item[], again: boolean, rng: Rng = Math.random, pace: Pace = "steps"): Item[] => {
   const [head, ...rest] = q;
   if (!head) return [];
+  if (pace === "once") {
+    if (!again || head.retry) return rest;
+    return requeue(rest, { k: head.k, t: "quiz", retry: true, ...(head.fresh ? { fresh: true } : {}) }, rng, 5, 9);
+  }
   if (again) return requeue(rest, { k: head.k, t: "quiz", ...(head.fresh ? { fresh: true } : {}) }, rng, 2, 4);
   if (head.fresh && !head.check) return requeue(rest, { k: head.k, t: "quiz", fresh: true, check: true }, rng, 5, 9);
   return rest;
 };
 
-/** Answers still to give: an intro means a quiz and its check, a new card's first quiz means one more. */
-export const remaining = (q: readonly Item[]): number =>
-  q.reduce((n, i) => n + (i.t === "intro" ? 2 : i.fresh && !i.check ? 2 : 1), 0);
+/** Answers still to give, if all go right: an intro means a quiz and its check, a new card's first quiz one more ("steps"). */
+export const remaining = (q: readonly Item[], pace: Pace = "steps"): number =>
+  pace === "once" ? q.length : q.reduce((n, i) => n + (i.t === "intro" ? 2 : i.fresh && !i.check ? 2 : 1), 0);
