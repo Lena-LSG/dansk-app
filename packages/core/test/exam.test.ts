@@ -77,6 +77,9 @@ describe("pass chance", () => {
     expect(o.expected).toBeCloseTo(EXAM.questions / 4, 9);
     expect(o.expectedValues).toBeCloseTo(EXAM.values / 4, 9);
     expect(o.unseen).toBe(bank.length);
+    // A 2.x card seen but never right (SM-2 n = 0, so no FSRS reps) has been answered: not unseen.
+    const migrated = replay([{ id: "s", t: "sm2-seed", k: bank[0]!.k, at: now - 864e5, n: 0, ef: 2.5, interval: 0, due: now, wrong: 3, seen: 3 }]);
+    expect(examOutlook(bank, migrated, now).unseen).toBe(bank.length - 1);
   });
 
   it("is tiny when nothing is known (guessing) and high when everything was just answered right", () => {

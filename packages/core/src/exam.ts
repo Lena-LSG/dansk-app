@@ -97,6 +97,7 @@ export function examOutlook(bank: readonly ExamQuestion[], cards: ReadonlyMap<st
     of: nv + nk,
     need: Math.ceil(((nv + nk) * EXAM.passTotal) / EXAM.questions),
     needValues: Math.min(EXAM.passValues, nv),
-    unseen: bank.filter((q) => { const c = cards.get(q.k); return !isStarted(c) || c.fsrs.reps === 0; }).length,
+    // Never answered at all; a card carried over from 2.x that was seen counts as answered, even without a right answer.
+    unseen: bank.filter((q) => !isStarted(cards.get(q.k))).length,
   };
 }
