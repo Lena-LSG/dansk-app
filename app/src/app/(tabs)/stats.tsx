@@ -1,15 +1,26 @@
-// Statistics: streak, memory, pass chance, 30 days of activity, progress by stage, and mock exam results.
-import { isQuestionKey, passChance, perDay, retention, stage, streak } from "@dansk/core";
-import { useMemo } from "react";
+// Statistics, for everything or one track: streak, memory, 30 days of activity, progress by stage; for the citizenship
+// test also the pass chance (and how it is worked out) and mock exam results.
+import { examOutlook, isQuestionKey, isWordKey, passChance, perDay, retention, stage, streak } from "@dansk/core";
+import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import Svg, { Rect } from "react-native-svg";
 import { TAB_SPACE } from "@/components/TabBar";
-import { Card, Label, Screen, Title } from "@/components/ui";
+import { Card, Label, Screen, Segmented, Title } from "@/components/ui";
 import { F } from "@/fonts";
 import { t } from "@/i18n";
+import { LANG, WORD_ORDER } from "@/lib/deck";
 import { QUESTIONS } from "@/lib/questions";
 import { useApp, useNow } from "@/state/AppState";
 import { useTheme } from "@/theme";
+
+type Track = "all" | "test" | "lang";
+const INCLUDE: Record<Track, (k: string) => boolean> = {
+  all: (k) => isQuestionKey(k) || isWordKey(k, LANG.code),
+  test: isQuestionKey,
+  lang: (k) => isWordKey(k, LANG.code),
+};
+const TEST_KEYS = QUESTIONS.map((q) => q.k);
+const KEYS: Record<Track, readonly string[]> = { all: [...TEST_KEYS, ...WORD_ORDER], test: TEST_KEYS, lang: WORD_ORDER };
 
 function bestStreak(days: readonly string[]): number {
   let best = 0, run = 0, prev = "";
@@ -26,16 +37,21 @@ export default function Stats() {
   const c = useTheme();
   const { cards, events, meta } = useApp();
   const now = useNow();
-  const days = useMemo(() => perDay(events, isQuestionKey), [events]);
-  const cur = useMemo(() => streak(events, now, isQuestionKey), [events, now]);
+  const [track, setTrack] = useState<Track>("all");
+  const inc = INCLUDE[track];
+  const days = useMemo(() => perDay(events, inc), [events, inc]);
+  const cur = useMemo(() => streak(events, now, inc), [events, now, inc]);
   const best = useMemo(() => Math.max(cur, bestStreak(days.map((d) => d.day))), [days, cur]);
-  const ret = useMemo(() => retention(events, now - 30 * 864e5, isQuestionKey), [events, now]);
-  const chance = useMemo(() => passChance(QUESTIONS, cards, now, { requestRetention: meta.settings.retention }), [cards, now, meta.settings.retention]);
+  const ret = useMemo(() => retention(events, now - 30 * 864e5, inc), [events, now, inc]);
+  const opts = useMemo(() => ({ requestRetention: meta.settings.retention }), [meta.settings.retention]);
+  const chance = useMemo(() => passChance(QUESTIONS, cards, now, opts), [cards, now, opts]);
+  const outlook = useMemo(() => examOutlook(QUESTIONS, cards, now, opts), [cards, now, opts]);
   const stages = useMemo(() => {
     const n = [0, 0, 0, 0];
-    for (const q of QUESTIONS) n[stage(cards.get(q.k))]!++;
+    for (const k of KEYS[track]) n[stage(cards.get(k))]!++;
     return n;
-  }, [cards]);
+  }, [cards, track]);
+  const test = track !== "lang";
 
   // The last 30 study days, oldest first, empty days as zero.
   const last30 = useMemo(() => {
@@ -59,12 +75,29 @@ export default function Stats() {
   return (
     <Screen bottom={TAB_SPACE}>
       <Title>{t.stats.title}</Title>
+      <Segmented value={track} onChange={setTrack}
+        options={[{ value: "all", label: t.stats.all }, { value: "test", label: t.home.test }, { value: "lang", label: t.home.language }]} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {tile(t.stats.streak, `${cur}`)}
         {tile(t.stats.best, `${best}`)}
         {tile(t.stats.retention, ret === null ? t.stats.none : `${Math.round(ret * 100)} %`)}
-        {tile(t.stats.passChance, `${Math.round(chance * 100)} %`)}
+        {tile(t.stats.known, `${stages[3]}`)}
       </View>
+
+      {test && (
+        <Card style={{ padding: 16, gap: 10 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
+            <Label>{t.stats.passChance.toUpperCase()}</Label>
+            <Text style={[F.uiBlack, { fontSize: 28, color: c.ink }]}>{Math.round(chance * 100)} %</Text>
+          </View>
+          <Text style={[F.uiBold, { fontSize: 15, lineHeight: 21, color: c.ink }]}>
+            {t.stats.outlook(Math.round(outlook.expected), outlook.of, outlook.need)}
+          </Text>
+          <Text style={[F.ui, { fontSize: 14, lineHeight: 21, color: c.soft }]}>{t.stats.how(outlook.need, outlook.of, outlook.needValues)}</Text>
+          {outlook.unseen > 0 && <Text style={[F.ui, { fontSize: 14, lineHeight: 21, color: c.soft }]}>{t.stats.unseen(outlook.unseen, QUESTIONS.length)}</Text>}
+          <Text style={[F.ui, { fontSize: 14, lineHeight: 21, color: c.soft }]}>{t.stats.raise}</Text>
+        </Card>
+      )}
 
       <Card style={{ padding: 16, gap: 10 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -95,7 +128,7 @@ export default function Stats() {
         </View>
       </Card>
 
-      <Card style={{ padding: 16, gap: 10 }}>
+      {test && <Card style={{ padding: 16, gap: 10 }}>
         <Label>{t.stats.exams}</Label>
         {meta.exams.length === 0 && <Text style={[F.uiMedium, { fontSize: 15, color: c.muted }]}>{t.stats.noExams}</Text>}
         {[...meta.exams].reverse().slice(0, 8).map((e) => (
@@ -104,7 +137,7 @@ export default function Stats() {
             <Text style={[F.uiBold, { fontSize: 15, color: e.passed ? c.right : c.redText }]}>{t.stats.examLine(e.right, e.total, e.passed)}</Text>
           </View>
         ))}
-      </Card>
+      </Card>}
     </Screen>
   );
 }

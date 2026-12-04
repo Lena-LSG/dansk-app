@@ -1,6 +1,6 @@
-// A study session. Today's (default): due questions shuffled, new ones spread among them, each new one checked once
-// more after its first right answer, misses back a few cards later. Weak (?mode=weak): the questions you are least
-// likely to get right now, as practice that leaves the schedule alone.
+// A study session. Today's (default): due questions shuffled, new ones spread among them, a missed one back once,
+// five to nine cards later. Weak (?mode=weak): the questions you are least likely to get right now, as practice that
+// leaves the schedule alone.
 import { afterAnswer, chanceRight, interleave, isQuestionKey, remaining, shuffle, streak, type Item } from "@dansk/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -16,6 +16,9 @@ import { useApp, useNow } from "@/state/AppState";
 import { useTheme } from "@/theme";
 
 const WEAK = 15;
+
+// Multiple-choice facts: no learning-step repeat after a right answer, a miss back once, later (see Pace in core).
+const PACE = "once" as const;
 
 export default function Session() {
   const c = useTheme();
@@ -35,7 +38,7 @@ export default function Session() {
     const { due, news } = todayCounts(cards, events, s, now);
     return interleave(due, news, Math.random, false);
   });
-  const [total] = useState(() => remaining(queue));
+  const [total] = useState(() => remaining(queue, PACE));
   const [step, setStep] = useState(0);
   const [answered, setAnswered] = useState({ n: 0, right: 0 });
   const [last, setLast] = useState<{ step: number; missed: boolean } | null>(null);
@@ -53,7 +56,7 @@ export default function Session() {
   };
   const next = () => {
     if (!last || last.step !== step) return;
-    setQueue((qq) => (weak ? qq.slice(1) : afterAnswer(qq, last.missed, Math.random)));
+    setQueue((qq) => (weak ? qq.slice(1) : afterAnswer(qq, last.missed, Math.random, PACE)));
     setStep((n) => n + 1);
   };
   useKeys((key) => {
@@ -76,11 +79,11 @@ export default function Session() {
     );
   }
 
-  const left = remaining(queue);
+  const left = remaining(queue, PACE);
   const done = Math.max(0, total - left);
-  const kind = weak ? t.quiz.practice : item.check ? t.quiz.again : item.fresh ? t.quiz.fresh : t.quiz.review;
+  const kind = weak ? t.quiz.practice : item.retry ? t.quiz.again : item.fresh ? t.quiz.fresh : t.quiz.review;
   // Whether answering this one ends the session: the last item, and nothing it could bring back.
-  const final = (missed: boolean) => queue.length === 1 && (weak || (!missed && !(item.fresh && !item.check)));
+  const final = (missed: boolean) => queue.length === 1 && (weak || !missed || !!item.retry);
   return (
     <Screen>
       <SessionBar progress={total ? done / total : 0} count={`${Math.min(done + 1, Math.max(total, done + 1))}/${Math.max(total, done + 1)}`} onClose={() => router.back()} closeLabel={t.quiz.pause} />

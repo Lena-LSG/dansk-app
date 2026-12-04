@@ -17,12 +17,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Exam rules and an exact pass chance in the core.
 - 3.0 rebuild, step 4: the language mode ("Sprog"). Sentences with a gap and their English translation; pick from four or type the word (with æ ø å buttons; ae/aa count as "almost"). Due words always, new words to fill a daily target (30 answers by default, adjustable), more on request. After each answer the word's lemma and meaning and the sentence's Tatoeba credit, linked. Its own streak and progress; the home screen counts both tracks. "Kilder og tak": every data source and licence.
 - 3.0 rebuild, step 3: the Danish deck for the language mode (`assets/data/da.v1.json`): the 2,500 most common Danish words (by lemma), each with up to five Tatoeba sentences and their English translations, every sentence kept with its Tatoeba id and author. Built by a language-agnostic pipeline (`scripts/data/lang`): `npm run data:fetch -- da` snapshots the sources into `data/sources/da/`, `npm run data:deck -- da` builds the deck from the snapshot, deterministically (CI rebuilds and compares). Sources: Tatoeba (CC BY 2.0 FR), Wiktionary via kaikki.org, the Danish Dependency Treebank (Universal Dependencies) and FrequencyWords (all CC BY-SA 4.0).
+- Android preview builds with EAS (a separate "DANSK (prøve)" app next to 2.x).
+- Spørgsmål shows the language deck too: every word in groups of a hundred, with its meaning and all its sentences (English and Tatoeba credit).
+- Statistics per track (all, the citizenship test, the language), and the pass chance explained: the expected score on a random exam, what it takes to pass, how unseen questions count and how it is worked out. The home screen's pass chance links there.
 
 - Repository governance documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, and GitHub issue/pull request templates.
 - Tappable history entries with a per-question detail view of past quiz attempts.
 
 ### Fixed
 
+- The citizenship session no longer asks a question again after a right answer; a missed question comes back once, five to nine cards later. (Words keep their learning step.)
+- The Eksamen button was cut off on narrow phones.
 - Weak Spots now uses each question's spaced-repetition due date instead of its lifetime wrong-answer count, so a question drops off the list once it has actually been rescheduled, rather than staying flagged indefinitely.
 - Session persistence: the Supabase client now uses an AsyncStorage-backed session store, so signing in survives an app restart instead of silently falling back to an anonymous session.
 - Supabase keepalive workflow: switched from querying the `streaks` table (which correctly denies the `anon` role access) to a dedicated, empty `_keepalive` table created for this purpose, so the health check no longer requires widening access to real user data.

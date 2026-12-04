@@ -51,6 +51,12 @@ The old app's history (each answer of each session, with the session time) becom
 
 The simulation follows the real test: 45 questions in 45 minutes, 5 of them about values; passing needs 36 right overall and 4 of the 5 values questions. Exam answers are `practice`: they count for statistics, not for the schedule. The pass chance on the home screen is computed, not guessed: each question's chance of being remembered now (FSRS retrievability; 25 % for one never seen, the odds of guessing among four), and the exact chance of meeting both pass rules over the random draw of questions (each question with its own chance, drawn without replacement), not an average per kind.
 
+## Repeats within a session: once for facts, steps for words
+
+Citizenship questions are multiple choice with fixed options. Asking one again a few cards after a right answer (a learning step) tests what was on screen a minute ago, not memory, and in use it read as "the same question again". So the test track has no learning step: a right answer leaves until FSRS brings it back, and a miss comes back once, five to nine cards later, then waits for its next day. Words keep the learning step: each showing is a different sentence and can be typed, so a second look is real practice. Both are `Pace` in the core (`"once"`, `"steps"`).
+
+The pass chance is shown with its working: the expected score on a random exam, the pass mark, how unseen questions count (a guess among four) and that the chance is an exact sum over all possible exams. A bare percentage that moves for no visible reason isn't something to trust.
+
 ## Design
 
 Dannebrog red on warm ivory, warm near-black in the dark, following the system unless chosen. Manrope for the interface, Fraunces for questions and explanations, both bundled on every platform (no font CDN). Home: a red band with the day's work and one button; streak and pass chance; the tracks. A floating tab bar with the exam as its own red button. Right and wrong always carry an icon and a label, not only a colour. Signed off on the canvas in December 2026.

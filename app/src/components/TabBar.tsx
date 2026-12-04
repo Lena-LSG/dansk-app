@@ -22,7 +22,8 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const c = useTheme();
   const inset = useSafeAreaInsets();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={t.tabs.menu} style={{ position: "absolute", left: 12, right: 12, bottom: inset.bottom + 14, flexDirection: "row", gap: 8, maxWidth: 560, alignSelf: "center", width: "100%" }}>
+    <View accessibilityRole="tablist" accessibilityLabel={t.tabs.menu} style={{ position: "absolute", left: 0, right: 0, bottom: inset.bottom + 14, alignItems: "center", paddingHorizontal: 12 }}>
+      <View style={{ flexDirection: "row", gap: 8, width: "100%", maxWidth: 560 }}>
       <View style={{ flex: 1, height: 64, borderRadius: 32, backgroundColor: c.tabBg, borderWidth: 1, borderColor: c.line, flexDirection: "row", alignItems: "center", paddingHorizontal: 5, gap: 2, shadowColor: "#000", shadowOpacity: 0.14, shadowRadius: 28, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
         {state.routes.map((route, i) => {
           const tab = TABS[route.name];
@@ -41,8 +42,9 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
       <Pressable accessibilityRole="button" onPress={() => router.push("/exam")}
         style={({ pressed }) => ({ width: 88, height: 64, borderRadius: 32, backgroundColor: c.red, alignItems: "center", justifyContent: "center", gap: 2, opacity: pressed ? 0.85 : 1, shadowColor: c.red, shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 6 })}>
         <Icon name="clock" color="#FFFFFF" />
-        <Text style={[F.uiBlack, { fontSize: 11, color: "#FFFFFF" }]}>{t.tabs.exam}</Text>
+        <Text style={[F.uiBlack, { fontSize: 11, color: "#FFFFFF" }]} numberOfLines={1}>{t.tabs.exam}</Text>
       </Pressable>
+      </View>
     </View>
   );
 }

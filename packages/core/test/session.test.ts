@@ -71,4 +71,18 @@ describe("running a session", () => {
     expect(first.find((x) => x.k === "n")).toEqual({ k: "n", t: "quiz", fresh: true, check: true });
     expect(afterAnswer([{ k: "n", t: "quiz", fresh: true, check: true }, ...long], false).some((x) => x.k === "n")).toBe(false);
   });
+
+  it("\"once\": a right answer leaves, a miss comes back once, five or more cards later", () => {
+    const long: Item[] = "abcdefghijkl".split("").map((k) => ({ k, t: "quiz" }));
+    expect(afterAnswer([{ k: "n", t: "quiz", fresh: true }, ...long], false, seeded(1), "once").some((x) => x.k === "n")).toBe(false);
+    for (let seed = 0; seed < 20; seed++) {
+      const missed = afterAnswer([{ k: "n", t: "quiz", fresh: true }, ...long], true, seeded(seed), "once");
+      const at = missed.findIndex((x) => x.k === "n");
+      expect(at).toBeGreaterThanOrEqual(5);
+      expect(missed[at]).toEqual({ k: "n", t: "quiz", fresh: true, retry: true });
+      const rest = afterAnswer([missed[at]!, ...long], true, seeded(seed), "once");
+      expect(rest.some((x) => x.k === "n")).toBe(false);
+    }
+    expect(remaining([{ k: "n", t: "quiz", fresh: true }, ...long], "once")).toBe(13);
+  });
 });

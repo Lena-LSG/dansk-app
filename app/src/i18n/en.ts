@@ -11,6 +11,7 @@ export const en: Strings = {
     practise: "Practise weak questions",
     streak: "STREAK", days: (n) => (n === 1 ? "day" : "days"),
     passChance: "PASS CHANCE",
+    passWhy: "How it works",
     tracks: "YOUR TRACKS",
     test: "Citizenship test",
     testWaiting: (n) => `${n} waiting`,
@@ -65,6 +66,11 @@ export const en: Strings = {
     examLine: (r, n, passed) => `${r}/${n} · ${passed ? "passed" : "not passed"}`,
     noExams: "None yet. Try one when you're ready.",
     none: "—",
+    all: "All", known: "Known",
+    outlook: (exp, of, need) => `If you took a random exam now, you'd expect ${exp} of ${of} right. You need ${need}.`,
+    how: (need, of, needValues) => `The pass chance is the probability of at least ${need} of ${of} right and at least ${needValues} of 5 values questions on a random exam today. For each question the app works out how likely you are to remember the answer right now, from when and how well you've answered it before (FSRS). Every possible exam is counted exactly, not averaged.`,
+    unseen: (n, of) => `You've never answered ${n} of the ${of} questions. They count as a guess among four answers: 25\u00a0%.`,
+    raise: "It rises as more questions are known, and drops a little while you take a break, because memory fades.",
   },
   settings: {
     title: "Settings",
@@ -79,6 +85,12 @@ export const en: Strings = {
     about: "About DANSK",
     aboutBody: "Free software under GPL-3.0. Your answers are stored on this device. Scheduling by FSRS (ts-fsrs, MIT). Fonts: Manrope and Fraunces (SIL Open Font License).",
     done: "Done",
+  },
+  words: {
+    group: (from, to) => `Words ${from}–${to}`,
+    rank: (n) => `#${n} by frequency`,
+    pos: (p) => ({ noun: "noun", verb: "verb", adj: "adjective", adv: "adverb", prep: "preposition", pron: "pronoun", conj: "conjunction", num: "numeral", intj: "interjection", det: "article", particle: "particle" } as Record<string, string>)[p] ?? p,
+    credit: (id, by) => `Tatoeba #${id} · ${by}`,
   },
   sprog: {
     chip: "Danish",

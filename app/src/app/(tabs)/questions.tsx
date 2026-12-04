@@ -1,12 +1,15 @@
-// Every question, by category: how well each sits, and the answer with its explanation on a tap.
+// Everything you study, per track: the citizenship questions by category (the answer and its explanation on a tap),
+// or the language deck's words in groups (the meaning and its sentences on a tap).
 import { stage } from "@dansk/core";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Icon } from "@/components/Icon";
 import { TAB_SPACE } from "@/components/TabBar";
-import { Bar, Screen, Title } from "@/components/ui";
+import { Bar, Screen, Segmented, Title } from "@/components/ui";
+import { WordList } from "@/components/WordList";
 import { F } from "@/fonts";
 import { t } from "@/i18n";
+import { WORD_ORDER } from "@/lib/deck";
 import { CATEGORY_ORDER, categoryName, QUESTIONS } from "@/lib/questions";
 import { useApp } from "@/state/AppState";
 import { R, useTheme, type Palette } from "@/theme";
@@ -19,14 +22,18 @@ export default function Questions() {
   const s = meta.settings;
   const [open, setOpen] = useState<string | null>(null);
   const [shown, setShown] = useState<string | null>(null);
-  const known = QUESTIONS.filter((q) => stage(cards.get(q.k)) === 3).length;
-  const started = QUESTIONS.filter((q) => stage(cards.get(q.k)) >= 1).length;
+  const [track, setTrack] = useState<"test" | "lang">("test");
+  const keys = track === "test" ? QUESTIONS.map((q) => q.k) : WORD_ORDER;
+  const known = keys.filter((k) => stage(cards.get(k)) === 3).length;
+  const started = keys.filter((k) => stage(cards.get(k)) >= 1).length;
 
   return (
     <Screen bottom={TAB_SPACE}>
       <Title>{t.questions.title}</Title>
-      <Text style={[F.uiMedium, { fontSize: 15, color: c.muted, marginTop: -6 }]}>{t.home.testKnown(known, started, QUESTIONS.length)}</Text>
-      {CATEGORY_ORDER.map((cat) => {
+      <Text style={[F.uiMedium, { fontSize: 15, color: c.muted, marginTop: -6 }]}>{t.home.testKnown(known, started, keys.length)}</Text>
+      <Segmented value={track} onChange={setTrack} options={[{ value: "test", label: t.home.test }, { value: "lang", label: t.home.language }]} />
+      {track === "lang" && <WordList cards={cards} />}
+      {track === "test" && CATEGORY_ORDER.map((cat) => {
         const qs = QUESTIONS.filter((q) => q.cat === cat);
         const k = qs.filter((q) => stage(cards.get(q.k)) === 3).length;
         const st1 = qs.filter((q) => stage(cards.get(q.k)) >= 1).length;

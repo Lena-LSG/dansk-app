@@ -80,3 +80,23 @@ export function passChance(bank: readonly ExamQuestion[], cards: ReadonlyMap<str
   });
   return Math.min(1, Math.max(0, p));
 }
+
+/**
+ * What a random exam today would most likely look like, to explain the pass chance: the expected number right in
+ * all and among the values questions, and how many of the bank you have never answered (each counted as a guess
+ * among four).
+ */
+export function examOutlook(bank: readonly ExamQuestion[], cards: ReadonlyMap<string, CardState>, now: number, opts: SchedulerOptions = {}) {
+  const vals = bank.filter((q) => q.values), know = bank.filter((q) => !q.values);
+  const nv = Math.min(EXAM.values, vals.length), nk = Math.min(EXAM.questions - nv, know.length);
+  const mean = (qs: readonly ExamQuestion[]) => (qs.length ? qs.reduce((s, q) => s + chanceRight(cards.get(q.k), now, opts), 0) / qs.length : 0);
+  const values = mean(vals) * nv;
+  return {
+    expected: values + mean(know) * nk,
+    expectedValues: values,
+    of: nv + nk,
+    need: Math.ceil(((nv + nk) * EXAM.passTotal) / EXAM.questions),
+    needValues: Math.min(EXAM.passValues, nv),
+    unseen: bank.filter((q) => { const c = cards.get(q.k); return !isStarted(c) || c.fsrs.reps === 0; }).length,
+  };
+}
