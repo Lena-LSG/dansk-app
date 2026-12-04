@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - One-time import of the 2.x data on the device: SM-2 progress becomes FSRS cards (Android), and the old history becomes answers that keep streaks and statistics going (Android and web). Read only and idempotent.
 - The question bank as versioned JSON (`assets/data/questions.v1.json`), built and validated by `scripts/data/questions.ts`.
 - Exam rules and an exact pass chance in the core.
+- 3.0 rebuild, step 3: the Danish deck for the language mode (`assets/data/da.v1.json`): the 2,500 most common Danish words (by lemma), each with up to five Tatoeba sentences and their English translations, every sentence kept with its Tatoeba id and author. Built by a language-agnostic pipeline (`scripts/data/lang`): `npm run data:fetch -- da` snapshots the sources into `data/sources/da/`, `npm run data:deck -- da` builds the deck from the snapshot, deterministically (CI rebuilds and compares). Sources: Tatoeba (CC BY 2.0 FR), Wiktionary via kaikki.org, the Danish Dependency Treebank (Universal Dependencies) and FrequencyWords (all CC BY-SA 4.0).
 
 - Repository governance documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, and GitHub issue/pull request templates.
 - Tappable history entries with a per-question detail view of past quiz attempts.

@@ -18,6 +18,8 @@
     "lint": "eslint .",
     "audit": "node scripts/audit.ts",
     "data:questions": "node scripts/data/questions.ts",
+    "data:fetch": "node scripts/data/lang/fetch.ts",
+    "data:deck": "node scripts/data/lang/build.ts",
     "web": "npm run web -w app",
     "build:web": "cd app && EXPO_NO_TELEMETRY=1 npx expo export -p web",
     "check:native": "node scripts/check-native-dupes.ts"

@@ -70,3 +70,22 @@ The options of a question are shuffled every time it is shown, so a position can
 ## The web switch waits for sync
 
 On the web, 2.x progress lives only in Supabase. The one-time local import there carries the history only; the progress comes over when you sign in, from the sync step, which seeds cards independently of the local import (same deterministic ids, so it is idempotent). So `dansk.lenagibson.eu` moves to 3.0 only once sync has shipped: before that, a web learner would start with every card new.
+
+## The language deck: where the words and sentences come from
+
+A deck is static JSON built offline, never fetched or generated in the app. Four sources, each for what it does best:
+
+- **Tatoeba** (CC BY 2.0 FR): the sentences, with an English translation each. Every sentence keeps its Tatoeba id and author, as the licence asks, and the app credits them.
+- **FrequencyWords** (OpenSubtitles 2018, CC BY-SA 4.0): the order words are taught in. Subtitles are everyday spoken language, closer to what a learner hears than newspaper text. The licence was checked: MIT for the code, CC BY-SA 4.0 for the lists.
+- **Wiktionary**, via kaikki.org's extract (CC BY-SA 4.0): which lemma each form belongs to (*bøger* → *bog*, *deltog* → *deltage*), its grammatical form, part of speech and an English gloss. The Danish treebank alone only knows about 80 % of the 3,000 most common forms; Wiktionary knows nearly all of them.
+- **The Danish Dependency Treebank** (Universal Dependencies, CC BY-SA 4.0): which reading an ambiguous form usually has in real text (*er* is *være*, not one of the dozens of verbs whose perfect tense Wiktionary lists with *er*).
+
+The deck as a whole is CC BY-SA 4.0 (share-alike from three of the sources), with Tatoeba's sentences under their own CC BY 2.0 FR. That is data, separate from the GPL code, and CC BY-SA 4.0 is one-way compatible with GPLv3 anyway. kaikki.org is a Finnish project; Tatoeba is French; the treebank is Danish.
+
+Choices in the build:
+
+- Words are ranked by lemma, summing all their forms, so *være* is first and not *er*. Names, symbols and words Wiktionary only knows as vulgar are left out.
+- Each word gets up to five sentences that contain it exactly once, preferring sentences whose other words are no harder than it, then short ones, and never two that differ by one word. A word needs at least two sentences to be taught, so a review can always show a different sentence from the last one.
+- Multiple-choice wrong options share the answer's part of speech and grammatical form (a past tense against past tenses, a definite noun against definite nouns), close in frequency. Otherwise the grammar would give the answer away. They can still occasionally fit the sentence too; the English translation shown with the sentence decides.
+
+The sources are snapshotted into `data/sources/<lang>/`, trimmed to what the build reads (2.7 MB for Danish), with where each came from, when, its licence and checksum in `SOURCES.json`. Tatoeba's exports change every week and aren't archived, so without the snapshot the build couldn't be reproduced. With it the build is deterministic and CI rebuilds the deck and compares, byte for byte.

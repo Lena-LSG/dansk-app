@@ -45,7 +45,8 @@ jobs:
         env: { EXPO_NO_TELEMETRY: "1", CI: "1" }
 
   data:
-    # The bundled question data must be exactly what the script builds from its source.
+    # The bundled data must be exactly what the scripts build from their sources (the questions from 2.x, the decks
+    # from the snapshots in data/sources).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +56,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - run: npm ci
       - run: npm run data:questions
+      - run: npm run data:deck -- da
       - run: git diff --exit-code assets/data
 
   licences:

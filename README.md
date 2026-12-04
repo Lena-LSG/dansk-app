@@ -19,7 +19,8 @@ packages/core     Language-agnostic study engine (TypeScript, no UI): event log,
                   the exam rules and pass chance
 app/              The Expo app (web and Android): home, today's session, mock exam, questions,
                   statistics, settings; local storage and the one-time import of the 2.x data
-assets/data/      The question bank as versioned JSON, built by scripts/data/questions.ts
+assets/data/      The question bank and the language decks as versioned JSON, built by scripts/data
+data/sources/     Snapshots of the language sources the decks are built from (scripts/data/lang/fetch.ts)
 legacy/           The 2.x app (MIT), untouched until 3.0 replaces it
 docs/DECISIONS.md Why things are the way they are
 ```
@@ -39,7 +40,9 @@ npm run audit     # high/critical advisories fail, unless accepted with a reason
 npm run web       # the app in a browser
 ```
 
-CI runs all of these on every push, plus web and Android bundles, a check that the question data is exactly what its script builds, and a REUSE licence check. Dependencies are pinned exactly; routine updates wait two weeks, security fixes don't; install scripts are disabled (`.npmrc`).
+Language decks: `npm run data:fetch -- da` takes a fresh snapshot of the sources (Tatoeba, Wiktionary, a treebank, a frequency list; only when the data should be refreshed), and `npm run data:deck -- da` builds `assets/data/da.v1.json` from the snapshot. A new language is an entry in `scripts/data/lang/config.ts` and a profile in the core.
+
+CI runs all of these on every push, plus web and Android bundles, a check that the question data and the decks are exactly what their scripts build, and a REUSE licence check. Dependencies are pinned exactly; routine updates wait two weeks, security fixes don't; install scripts are disabled (`.npmrc`).
 
 ## Migration
 
