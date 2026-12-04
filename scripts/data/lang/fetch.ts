@@ -1,7 +1,7 @@
 // Takes a fresh snapshot of a language's sources and keeps only what the deck build reads, gzipped, in
 // data/sources/<lang>/, with SOURCES.json recording where each came from, when, its licence and checksum.
-// Run by hand when the data should be refreshed (npm run data:fetch -- da); the build (build.ts) then works from the
-// snapshot alone, so it is reproducible offline and checked in CI. Needs bunzip2 (Tatoeba ships .bz2).
+// Run by hand when the data should be refreshed (npm run data:fetch -- da; OFFLINE=1 reuses the last downloads); the
+// build (build.ts) then works from the snapshot alone, so it is reproducible offline and checked in CI. Needs bunzip2 (Tatoeba ships .bz2).
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -17,11 +17,14 @@ const today = new Date().toISOString().slice(0, 10);
 
 interface Fetched { name: string; url: string; licence: string; use: string; fetched: string; sha256: string; bytes: number }
 const fetched: Fetched[] = [];
+const previous: Fetched[] = existsSync(new URL("SOURCES.json", out)) ? (JSON.parse(readFileSync(new URL("SOURCES.json", out), "utf8")) as Fetched[]) : [];
 
 async function download(url: string, file: string, meta: Omit<Fetched, "url" | "fetched" | "sha256" | "bytes">): Promise<Buffer> {
   const path = new URL(file, cache);
   let data: Buffer;
-  if (existsSync(path) && process.env.REFRESH !== "1") {
+  // Fresh downloads by default, so the snapshot and its date in SOURCES.json are true. OFFLINE=1 reuses the last
+  // downloads in .cache (to iterate on the trimming) and keeps their original dates.
+  if (existsSync(path) && process.env.OFFLINE === "1") {
     data = readFileSync(path);
   } else {
     console.log(`fetch ${url}`);
@@ -30,7 +33,8 @@ async function download(url: string, file: string, meta: Omit<Fetched, "url" | "
     data = Buffer.from(await res.arrayBuffer());
     writeFileSync(path, data);
   }
-  fetched.push({ ...meta, url, fetched: today, sha256: createHash("sha256").update(data).digest("hex"), bytes: data.length });
+  const when = process.env.OFFLINE === "1" ? (previous.find((p) => p.url === url)?.fetched ?? today) : today;
+  fetched.push({ ...meta, url, fetched: when, sha256: createHash("sha256").update(data).digest("hex"), bytes: data.length });
   return data;
 }
 
