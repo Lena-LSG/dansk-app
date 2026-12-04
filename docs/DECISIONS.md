@@ -96,6 +96,22 @@ Choices in the build:
 
 The sources are snapshotted into `data/sources/<lang>/`, trimmed to what the build reads (2.7 MB for Danish), with where each came from, when, its licence and checksum in `SOURCES.json`. Tatoeba's exports change every week and aren't archived, so without the snapshot the build couldn't be reproduced. With it the build is deterministic and CI rebuilds the deck and compares, byte for byte.
 
+## Tagging: which word a form is in each sentence
+
+A form can be more than one word: "mine" is "my" (plural) in "De var mine" and a landmine in "Det er en mine". The first deck gave every form to whichever lemma was most common for that spelling (14 to 3 in the treebank), so the mine became a cloze for "min". Now every sentence is tagged once, when the sources are fetched, by spaCy's Danish model (`da_core_news_md`, trained on the Danish Dependency Treebank, CC BY-SA 4.0), and the build trusts the tag: a word is the Wiktionary reading whose part of speech and lemma agree with it; a form that could be several words and agrees with none is left out of that sentence. The tags are a snapshot (`data/sources/<lang>/tagged.tsv.gz`), so building the deck and CI need no Python; only `npm run data:fetch` does (`scripts/data/lang/requirements.txt`, pinned with the model's hash).
+
+Two corrections the tags needed: the model leaves capitalised words unlemmatised ("Mine", DET), so part of speech decides before lemma; and it calls unknown lowercase words names ("Tom er kosmonaut"), so a name must also be written with a capital. Names now count like a fairly common word when choosing sentences, so a word's first sentences are "Det er mig", not "Sami er DJ'en".
+
+## Where the vocabulary goes next (3.1)
+
+2,500 words is not fluency (coverage research puts comfortable listening at 6–7k word families and free reading at 8–9k), and Tatoeba runs out at about 3,700 Danish words with two usable sentences. Checked sources, all free:
+
+- **DanNet** (CC BY-SA 4.0): Danish definitions, a semantic type per sense (themes), links to the English WordNet (CC BY 4.0) for English per sense.
+- **COR**, via DanNet's integration (CC0): official lemma ids and inflections.
+- **Danish Dynaword**: openly licensed Danish text; only the clean modern parts (TV2 news, Folketinget, a forum, conversation, Wikipedia) as Danish-only sentences from B1 up.
+- **DSL's lemma frequency list** (30,000 lemmas, 880 million words, 1983–2016) is the best ranking, under DSL's open licence, which allows redistribution but not "a dictionary or a product competing with DSL's products"; asked DSL before using it. Until then, frequencies come from Dynaword, and the ranking is one swappable input.
+- Not used: OpenSubtitles text (rights unclear despite a CC0 label), Den Danske Begrebsordbog (academic access only), COR.SEM's DDO part (CC BY-NC-ND). No open CEFR list for Danish exists, so levels will be frequency bands, labelled approximate.
+
 ## The language mode
 
 - **A daily target in answers, not a cap.** Every due word comes up, however many. New words fill the rest of the target (30 answers by default), at about two answers each (the first and the learning-step check). Past the target, "10 more new words" is always one tap away. Nothing stops you; the target only says when the day counts as done.

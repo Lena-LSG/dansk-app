@@ -1,0 +1,6 @@
+# The tagger for npm run data:fetch (scripts/data/lang/tag.py). Not needed to build a deck or run the app.
+#   python3 -m venv .venv && .venv/bin/pip install -r scripts/data/lang/requirements.txt
+#   PYTHON=.venv/bin/python npm run data:fetch -- da
+spacy==3.8.18
+# Danish: trained on UD Danish DDT, CC BY-SA 4.0 (https://spacy.io/models/da#da_core_news_md).
+da_core_news_md @ https://github.com/explosion/spacy-models/releases/download/da_core_news_md-3.8.0/da_core_news_md-3.8.0-py3-none-any.whl#sha256=884380bf67bc587a8ddb829781a275f8dae488093cb457d346cc0808ea2eb355
