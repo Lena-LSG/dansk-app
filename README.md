@@ -1,124 +1,53 @@
-# DANSK — Citizenship Test Prep
+# DANSK
 
-An offline-first Android app for practising the Danish citizenship test (Indfødsretsprøven), built with Expo and React Native. Progress is tracked locally with a spaced-repetition algorithm and synced to a Supabase backend when a connection is available.
+Practice for the Danish citizenship test (Indfødsretsprøven), and — new in 3.0 — the Danish language itself, one sentence at a time. Offline-first, web and Android, built with Expo.
 
-This repository is a personal project and is not published on the Google Play Store. Anyone who wants to run it has to clone the repository and build it themselves, as described below.
+> **Status: rebuild in progress.** Version 3.0 is being built on the `rebuild` branch, step by step, each step its own pull request with green CI. The 2.x app that people use today lives unchanged in [`legacy/`](legacy/) and on [dansk.lenagibson.eu](https://dansk.lenagibson.eu) until the new one reaches parity. Nobody's progress is reset: the old spaced-repetition state is carried over (see [Migration](#migration)).
 
-## Contents
+## What 3.0 is
 
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Prerequisites](#prerequisites)
-- [Setup](#setup)
-- [Development](#development)
-- [Building a release APK](#building-a-release-apk)
-- [Project structure](#project-structure)
-- [Architecture](#architecture)
-- [Security](#security)
-- [Contributing](#contributing)
-- [Licence](#licence)
+- **Indfødsretsprøven**: the citizenship questions, scheduled with FSRS instead of SM-2, plus exam simulation.
+- **Sprog**: Danish in context. You see a real sentence with one word missing and pick or type it. FSRS schedules the *word*, not the sentence, so the next review shows it in a different sentence. Typed answers are forgiving where it's fair: case and punctuation never matter, `boeger` or `boger` for *bøger* counts as "almost" (right, shown with the proper spelling), one slipped or swapped letter in a longer word is a typo (shown, and the word comes back).
+- **One history**: every answer is an event in an append-only log; cards, streaks and statistics are derived from it. Study days roll over at 04:00, so a late session still counts for the day you started it.
+- **Offline-first, sync optional**: everything works without an account or a connection; signing in syncs the log.
 
-## Features
+## How it's built
 
-- 120 questions covering history, government, geography, culture, rights and values, and current affairs
-- Practice Quiz, Full Mock Test, Exam Simulator (45-minute timer), Weak Spots, and Flashcards modes
-- Bilingual English/Danish interface
-- Spaced-repetition progress tracking (SM-2) with per-category mastery
-- Daily streak counter and full session history, including per-question review of past attempts
-- Dark mode
-- Offline-first: the question bank, progress and history are cached locally in SQLite and work fully without a network connection, syncing to Supabase in the background when one becomes available
-- Email/password authentication with anonymous-to-registered account upgrade, so progress made before signing up is not lost
+```
+packages/core     Language-agnostic study engine (TypeScript, no UI): event log, FSRS cards,
+                  sessions, 04:00 study days, answer judging, streaks and statistics, SM-2 migration
+legacy/           The 2.x app (MIT), untouched until 3.0 replaces it
+docs/DECISIONS.md Why things are the way they are
+```
 
-## Tech stack
-
-- [Expo](https://expo.dev) / React Native (New Architecture)
-- [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) for the local offline cache
-- [Supabase](https://supabase.com) (Postgres, Auth, Row Level Security) as the backend
-- Plain React state and hooks; no additional state management library
-
-## Prerequisites
-
-- [Node.js](https://nodejs.org) 20 or later
-- An Android device or emulator, with [Android Studio](https://developer.android.com/studio) set up for local builds
-- A Supabase project (see [Setup](#setup))
-
-## Setup
-
-1. Clone the repository and install dependencies:
-
-   ```bash
-   git clone https://github.com/Lena-LSG/dansk-app.git
-   cd dansk-app
-   npm install
-   ```
-
-2. Copy the environment template and fill in your own Supabase project values:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
-   ```
-
-   Use the **anon/publishable** key here, never the service role key. The anon key is designed to be embedded in client applications and is safe to ship, provided Row Level Security is enabled on every table (it is, in the reference backend). See [Security](#security).
-
-3. Your Supabase project needs the following tables, each with Row Level Security enabled: `questions` (public read), `progress`, `history` and `streaks` (each scoped to `auth.uid()`), and `_keepalive` (a single empty row, used only to stop the free-tier project pausing — see `.github/workflows/supabase-keepalive.yml`).
+The core knows nothing about Danish beyond a small language profile (which letters people type another way without a Danish keyboard), so another language is a new profile and a new data set, not a new engine.
 
 ## Development
 
-```bash
-npm start
-```
-
-This starts the Metro bundler. Connect a device over USB with debugging enabled, forward the Metro port, and launch a debug build:
+Node 22 (see `.nvmrc`).
 
 ```bash
-adb reverse tcp:8081 tcp:8081
-npm run android
+npm ci
+npm test          # Vitest, including property tests (fast-check)
+npm run typecheck
+npm run lint
+npm run audit     # high/critical advisories fail, unless accepted with a reason and an expiry
 ```
 
-Changes to JavaScript hot-reload through Fast Refresh; changes to native configuration (`app.json`) require a rebuild.
+CI runs all of these on every push, plus a REUSE licence check. Dependencies are pinned exactly and are at least two weeks old when added; install scripts are disabled (`.npmrc`).
 
-## Building a release APK
+## Migration
 
-For a standalone build that runs without a Metro connection:
-
-```bash
-npm run build:local
-```
-
-This compiles a release variant for all supported ABIs and installs it directly on a connected device. It takes considerably longer than a debug build (around 40 minutes on typical hardware) because it compiles native code from scratch, so it is worth doing only once a batch of changes is ready, not after every small fix.
-
-## Project structure
-
-```
-App.js              Screens, navigation state and UI
-src/
-  supabase.js        Supabase client configuration
-  db.js              SQLite schema, offline cache, sync queue, auth helpers
-  storage.js         Spaced-repetition (SM-2) logic and public data API
-  questions.js        Bundled fallback question set for offline cold start
-```
-
-## Architecture
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for a description of the offline-first sync design, the authentication model, and the spaced-repetition algorithm.
+The 2.x app stored each question's SM-2 state (repetitions, ease, interval, due date). 3.0 turns each into a one-off `sm2-seed` event: the card keeps its due date, its interval becomes FSRS stability and its ease becomes difficulty, and its answer counts are kept. Seed events have deterministic ids, so running the migration twice, or on two devices, adds nothing. Real FSRS reviews always win over a seed. The old tables stay in place until the move is verified.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md) for the vulnerability disclosure process. In short:
-
-- No secrets are committed to this repository. `src/supabase.js` reads configuration from environment variables at build time; see `.env.example`.
-- The Supabase anon key used by the app is intentionally public and relies on Row Level Security policies, not secrecy, to restrict access to user data.
-- Dependencies are kept current and audited; see the badge and workflow status in the Actions tab.
+See [SECURITY.md](SECURITY.md). No secrets in the repository; the Supabase anon key is public by design and access is enforced by Row Level Security. The service-role key is never used.
 
 ## Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Licence
 
-Released under the [MIT Licence](LICENSE).
+DANSK 3.0 is free software under the [GNU General Public Licence v3.0 only](LICENSE). The 2.x code in `legacy/` remains under the [MIT Licence](LICENSES/MIT.txt) it was released under. Per-file licensing is machine-readable in [REUSE.toml](REUSE.toml).

@@ -1,0 +1,19 @@
+{
+  "$comment": "Advisories we knowingly accept. Each needs a reason and an expiry; scripts/audit.ts fails once it lapses.",
+  "accepted": [
+    {
+      "id": "GHSA-ghv9-86vm-4v8m",
+      "package": "cross-spawn",
+      "path": "eslint > cross-spawn",
+      "reason": "Windows-only command injection when spawning batch files, in a lint-time dependency; CI and builds run on Linux and nothing spawns untrusted input. The fix (7.1.x, 2026-11-28) is younger than our two-week rule: override to it once it has aged.",
+      "expires": "2026-12-20"
+    },
+    {
+      "id": "GHSA-m6qr-m48x-3xhh",
+      "package": "cross-spawn",
+      "path": "eslint > cross-spawn",
+      "reason": "Same as above: Windows-only argument quoting, lint-time only. Override to 7.1.x once it is two weeks old.",
+      "expires": "2026-12-20"
+    }
+  ]
+}

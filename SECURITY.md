@@ -18,12 +18,13 @@ You should expect an initial response within a few days. This project has a sing
 
 ## Scope
 
-This repository contains the Android client. Relevant areas for security review include:
+This repository contains the app (web and Android) and its study engine. Relevant areas for security review include:
 
-- Handling of the Supabase client configuration and environment variables (`src/supabase.js`, `.env.example`)
-- Authentication and session handling, including the anonymous-to-registered account upgrade path (`src/db.js`)
-- The local SQLite cache and sync queue, and what it stores on-device
-- Any change that reads from or writes to Supabase tables
+- Handling of the Supabase client configuration and environment variables
+- Authentication and session handling, including the anonymous-to-registered account upgrade path
+- The local store and sync of the event log, and what it keeps on-device
+- Row Level Security on every Supabase table, in particular that the `events` table is append-only and scoped to `auth.uid()`
+- The 2.x app in `legacy/`, while it is still what people run
 
 ### Out of scope / by design
 
