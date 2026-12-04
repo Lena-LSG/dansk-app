@@ -39,6 +39,11 @@ export interface ReviewEvent extends Base {
   ms?: number;
   /** Practice outside the schedule (an exam simulation): recorded, not a review for FSRS. */
   practice?: boolean;
+  /**
+   * An answer carried over from the old app's history: it counts for streaks and statistics, but its card's counters
+   * already include it (the `sm2-seed` carries them), so replay leaves the card alone. Always with `practice`.
+   */
+  imported?: boolean;
 }
 
 /**
@@ -68,7 +73,8 @@ export function isUsableEvent(x: unknown): x is StudyEvent {
   if (typeof e.id !== "string" || typeof e.k !== "string" || !e.k || typeof e.at !== "number" || !Number.isFinite(e.at)) return false;
   switch (e.t) {
     case "review":
-      return typeof e.ok === "boolean" && (e.grade === 1 || e.grade === 2 || e.grade === 3 || e.grade === 4) && typeof e.ex === "string";
+      return typeof e.ok === "boolean" && (e.grade === 1 || e.grade === 2 || e.grade === 3 || e.grade === 4) && typeof e.ex === "string"
+        && (e.imported === undefined || (e.imported === true && e.practice === true));
     case "sm2-seed":
       return [e.n, e.ef, e.interval, e.due, e.wrong, e.seen].every((n) => typeof n === "number" && Number.isFinite(n));
     default:

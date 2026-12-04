@@ -34,6 +34,11 @@ describe("statistics", () => {
     expect(streak(autumn.slice(0, 2), local(2027, 11, 1, 3, 59))).toBe(2);
   });
 
+  it("imported old answers keep a streak going", () => {
+    const old = { id: id(), t: "review" as const, k: "q:1", at: local(2026, 12, 3), ex: "legacy-practice", ok: true, grade: 3 as const, practice: true, imported: true };
+    expect(streak([old, r("q:1", local(2026, 12, 4))], now)).toBe(2);
+  });
+
   it("retention only counts cards seen before", () => {
     expect(retention(log, 0, isWordKey)).toBe(0);
     expect(retention(log, 0, isQuestionKey)).toBe(1);

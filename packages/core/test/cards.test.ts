@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isDue, preview, replay, seedFromSm2, stage, State } from "../src/cards.ts";
 import { questionKey, wordKey, type StudyEvent } from "../src/events.ts";
-import { sm2Seeds } from "../src/migrate.ts";
+import { legacyAnswers, sm2Seeds } from "../src/migrate.ts";
 import { id, local } from "./helpers.ts";
 
 const review = (k: string, at: number, ok: boolean, extra: Partial<StudyEvent> = {}): StudyEvent =>
@@ -73,13 +73,13 @@ describe("SM-2 → FSRS migration", () => {
       { question_id: 1, n: 3, ef: 2.5, interval: 15, due: new Date(now + 5 * 864e5).toISOString(), wrong: 1, seen: 4, last_seen: new Date(now - 10 * 864e5).toISOString() },
       { question_id: 2, n: 0, ef: 2.3, interval: 1, due: now, wrong: 2, seen: 2 },
     ];
-    const seeds = sm2Seeds("u1", rows);
-    const cards = replay([...seeds, ...sm2Seeds("u1", rows)].filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i));
+    const seeds = sm2Seeds(rows);
+    const cards = replay([...seeds, ...sm2Seeds(rows)].filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i));
     expect(cards.size).toBe(2);
     expect(cards.get("q:1")).toMatchObject({ seen: 4, wrong: 1 });
     expect(stage(cards.get("q:1"))).toBe(2);
     expect(new Set(seeds.map((e) => e.id)).size).toBe(2);
-    expect(sm2Seeds("u1", rows).map((e) => e.id)).toEqual(seeds.map((e) => e.id));
+    expect(sm2Seeds(rows).map((e) => e.id)).toEqual(seeds.map((e) => e.id));
   });
 
   it("two devices migrating the same rows, at any time, write identical events (property)", () => {
@@ -91,17 +91,37 @@ describe("SM-2 → FSRS migration", () => {
       }), { maxLength: 10 }),
       fc.integer({ min: 0, max: 2e12 }),
       (rows, skew) => {
-        const a = sm2Seeds("u1", rows);
+        const a = sm2Seeds(rows);
         Date.now = () => skew; // nothing may depend on the clock
-        try { expect(sm2Seeds("u1", rows)).toEqual(a); } finally { Date.now = realNow; }
+        try { expect(sm2Seeds(rows)).toEqual(a); } finally { Date.now = realNow; }
         for (const e of a) expect(e.at).toBeLessThanOrEqual(e.due);
       },
     ));
   });
 
+  it("imported history counts for streaks and stats but leaves cards and counters alone", () => {
+    const rows = [{ question_id: 1, n: 2, ef: 2.5, interval: 6, due: now + 3 * 864e5, wrong: 1, seen: 3 }];
+    const history = [
+      { ts: now - 5 * 864e5, mode: "practice", answers: [{ id: 1, chosen: 0, ok: false }, { id: 2, chosen: 3, ok: true }] },
+      { mode: "old entry without answers" }, { ts: now - 864e5 }, { ts: now - 2 * 864e5, answers: [null as never, { id: 1, ok: true }] },
+    ];
+    const imported = legacyAnswers(history);
+    expect(imported).toHaveLength(3);
+    expect(legacyAnswers(history)).toEqual(imported);
+    const cards = replay([...sm2Seeds(rows), ...imported]);
+    expect(cards.get("q:1")).toMatchObject({ seen: 3, wrong: 1 });
+    expect(cards.has("q:2")).toBe(false);
+    expect(imported.every((e) => e.practice && e.imported)).toBe(true);
+  });
+
+  it("an imported flag without practice is not a usable event", () => {
+    const bad = { id: "x", t: "review", k: "q:1", at: now, ex: "mc", ok: true, grade: 3, imported: true } as StudyEvent;
+    expect(replay([bad]).size).toBe(0);
+  });
+
   it("real FSRS reviews win over a carried-over state", () => {
     const k = questionKey(1);
-    const seed = sm2Seeds("u1", [{ question_id: 1, n: 5, ef: 2.5, interval: 40, due: now + 40 * 864e5 }]);
+    const seed = sm2Seeds([{ question_id: 1, n: 5, ef: 2.5, interval: 40, due: now + 40 * 864e5 }]);
     const cards = replay([review(k, now - 2 * 864e5, false), ...seed]);
     expect(cards.get(k)!.seen).toBe(1);
   });

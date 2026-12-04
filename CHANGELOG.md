@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - 3.0 rebuild, step 1: an npm-workspaces monorepo with `@dansk/core`, a language-agnostic study engine in TypeScript: an append-only event log, FSRS card state derived by replay, session building (shuffled reviews, new cards spread among them, a learning-step second check), a 04:00 study-day rollover, answer judging with language profiles (Danish æ/ø/å typed as ae/oe/aa as "almost"; one slipped or swapped letter as a typo), streaks and statistics per mode and in total, and SM-2 → FSRS migration with deterministic, idempotent seed events.
 - Tests (Vitest with fast-check property tests), type-aware ESLint, a dependency audit with expiring exceptions, and CI on every push with SHA-pinned actions and a REUSE licence check. Dependabot with a two-week cooldown for routine updates; security fixes are taken at once.
 - `docs/DECISIONS.md`.
+- 3.0 rebuild, step 2: the app (Expo, web and Android) in the new Dannebrog design, light and dark: home with today's work, streak and pass chance; today's session (due questions shuffled, new ones spread among them, answer order shuffled every time, the explanation after every answer); a mock exam like the real test (45 questions incl. 5 on values, 45 minutes, results with every mistake explained); the question bank by category; statistics; settings (name, app and question language, appearance, new per day, memory target). Keyboard shortcuts on the web.
+- One-time import of the 2.x data on the device: SM-2 progress becomes FSRS cards (Android), and the old history becomes answers that keep streaks and statistics going (Android and web). Read only and idempotent.
+- The question bank as versioned JSON (`assets/data/questions.v1.json`), built and validated by `scripts/data/questions.ts`.
+- Exam rules and an exact pass chance in the core.
 
 - Repository governance documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, and GitHub issue/pull request templates.
 - Tappable history entries with a per-question detail view of past quiz attempts.

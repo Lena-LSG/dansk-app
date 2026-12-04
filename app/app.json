@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "DANSK",
+    "slug": "dansk",
+    "scheme": "dansk",
+    "version": "3.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FAF8F5",
+    "android": {
+      "package": "eu.lenagibson.dansk",
+      "versionCode": 30000,
+      "adaptiveIcon": { "backgroundColor": "#0E1024", "foregroundImage": "./assets/adaptive-icon.png" },
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "DANSK",
+      "themeColor": "#C8102E",
+      "backgroundColor": "#FAF8F5",
+      "lang": "da"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      ["expo-splash-screen", { "image": "./assets/icon.png", "imageWidth": 160, "backgroundColor": "#0E1024" }]
+    ],
+    "experiments": { "typedRoutes": false },
+    "extra": { "router": {} }
+  }
+}
