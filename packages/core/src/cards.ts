@@ -72,6 +72,7 @@ export function applyEvent(cards: Map<string, CardState>, e: StudyEvent, f: FSRS
   const prev = cards.get(e.k);
   switch (e.t) {
     case "review": {
+      if (e.imported) return; // old history: its counts are already in the seed
       if (e.practice) {
         // Exam practice counts for statistics, not for the schedule.
         if (prev) cards.set(e.k, { ...prev, seen: prev.seen + 1, wrong: prev.wrong + (e.ok ? 0 : 1) });

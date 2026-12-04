@@ -8,14 +8,19 @@
     "node": ">=22.18"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "app"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/core --noEmit && tsc -p scripts --noEmit",
+    "typecheck": "tsc -p packages/core --noEmit && tsc -p scripts --noEmit && tsc -p app --noEmit",
     "test": "TZ=Europe/Copenhagen vitest run",
     "test:watch": "TZ=Europe/Copenhagen vitest",
     "lint": "eslint .",
-    "audit": "node scripts/audit.ts"
+    "audit": "node scripts/audit.ts",
+    "data:questions": "node scripts/data/questions.ts",
+    "web": "npm run web -w app",
+    "build:web": "cd app && EXPO_NO_TELEMETRY=1 npx expo export -p web",
+    "check:native": "node scripts/check-native-dupes.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -27,5 +32,10 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.1",
     "vitest": "5.0.5"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "ws@7": "7.5.14",
+    "ws@8": "8.23.1"
   }
 }

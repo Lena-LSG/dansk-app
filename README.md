@@ -15,7 +15,11 @@ Practice for the Danish citizenship test (Indfødsretsprøven), and — new in 3
 
 ```
 packages/core     Language-agnostic study engine (TypeScript, no UI): event log, FSRS cards,
-                  sessions, 04:00 study days, answer judging, streaks and statistics, SM-2 migration
+                  sessions, 04:00 study days, answer judging, streaks and statistics, SM-2 migration,
+                  the exam rules and pass chance
+app/              The Expo app (web and Android): home, today's session, mock exam, questions,
+                  statistics, settings; local storage and the one-time import of the 2.x data
+assets/data/      The question bank as versioned JSON, built by scripts/data/questions.ts
 legacy/           The 2.x app (MIT), untouched until 3.0 replaces it
 docs/DECISIONS.md Why things are the way they are
 ```
@@ -32,13 +36,14 @@ npm test          # Vitest, including property tests (fast-check)
 npm run typecheck
 npm run lint
 npm run audit     # high/critical advisories fail, unless accepted with a reason and an expiry
+npm run web       # the app in a browser
 ```
 
-CI runs all of these on every push, plus a REUSE licence check. Dependencies are pinned exactly; routine updates wait two weeks, security fixes don't; install scripts are disabled (`.npmrc`).
+CI runs all of these on every push, plus web and Android bundles, a check that the question data is exactly what its script builds, and a REUSE licence check. Dependencies are pinned exactly; routine updates wait two weeks, security fixes don't; install scripts are disabled (`.npmrc`).
 
 ## Migration
 
-The 2.x app stored each question's SM-2 state (repetitions, ease, interval, due date). 3.0 turns each into a one-off `sm2-seed` event: the card keeps its due date, its interval becomes FSRS stability and its ease becomes difficulty, and its answer counts are kept. Seed events have deterministic ids, so running the migration twice, or on two devices, adds nothing. Real FSRS reviews always win over a seed. The old tables stay in place until the move is verified.
+The 2.x app stored each question's SM-2 state (repetitions, ease, interval, due date). 3.0 turns each into a one-off `sm2-seed` event: the card keeps its due date, its interval becomes FSRS stability and its ease becomes difficulty, and its answer counts are kept. Seed events have deterministic ids, so running the migration twice, or on two devices, adds nothing. Real FSRS reviews always win over a seed. The old history comes along too, as answers that count for streaks and statistics but not twice for the cards. On Android this happens on first start, from the old app's database on the phone (read only); on the web the history comes from the old site's local storage and the progress from Supabase when you sign in. The old tables stay in place until the move is verified.
 
 ## Security
 

@@ -20,9 +20,43 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run audit
+      - run: npm run check:native
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  web:
+    # The app must still bundle for both targets.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx expo export -p web
+        working-directory: app
+        env: { EXPO_NO_TELEMETRY: "1", CI: "1" }
+      - run: npx expo export -p android --output-dir /tmp/android-dist
+        working-directory: app
+        env: { EXPO_NO_TELEMETRY: "1", CI: "1" }
+
+  data:
+    # The bundled question data must be exactly what the script builds from its source.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm run data:questions
+      - run: git diff --exit-code assets/data
 
   licences:
     # Every file has a copyright and licence (REUSE spec), and every licence text is present.

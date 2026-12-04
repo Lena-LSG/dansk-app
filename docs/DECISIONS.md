@@ -33,7 +33,7 @@ Case, surrounding whitespace and punctuation never matter. A language profile li
 
 ## SM-2 → FSRS without losing anyone's progress
 
-2.x kept only each card's current SM-2 state, so the history can't be replayed. Each card becomes one `sm2-seed` event with id `sm2:<user>:<question>`: stability ≈ the current interval, difficulty from the ease factor (2.5 ≈ 5 on FSRS's scale, lower ease = harder), due date kept (an overdue card is due now). Deterministic ids make the migration idempotent. A real FSRS review always wins over a seed. Seeded cards are never counted as "new today". The old tables stay until the move is verified.
+2.x kept only each card's current SM-2 state, so the history can't be replayed. Each card becomes one `sm2-seed` event with id `sm2:<question>` (ids are unique per user; the server keys rows by user, so the phone's old database and the old Supabase rows give the same ids and dedupe): stability ≈ the current interval, difficulty from the ease factor (2.5 ≈ 5 on FSRS's scale, lower ease = harder), due date kept (an overdue card is due now). Deterministic ids make the migration idempotent. A real FSRS review always wins over a seed. Seeded cards are never counted as "new today". The old tables stay until the move is verified.
 
 ## Licence
 
@@ -42,3 +42,31 @@ New code is GPL-3.0-only, like Kanjiskole. The 2.x code in `legacy/` stays under
 ## Dependencies
 
 Pinned exactly, free licences only, install scripts off. Routine updates wait two weeks (Dependabot cooldown), because hijacked releases are usually caught and pulled within days. Security fixes don't wait: a known hole is a bigger risk than a fresh release, so a fix is taken at once, after checking that it comes from the usual publisher and repository and that its diff is the advertised fix. Where there is a real choice of vendor, prefer European over American or Chinese ones, and avoid British brands. Supabase stays. `npm run audit` fails on high/critical advisories unless one is accepted with a reason and an expiry date, so an exception can't be forgotten.
+
+## Old history comes along
+
+The old app's history (each answer of each session, with the session time) becomes `review` events marked `practice` and `imported`. They count for streaks and statistics, so those go back as far as before; replay leaves cards alone for them, because the SM-2 seed already carries those answers in its counters. Ids are `legacy:<session time>:<position>`, so importing twice adds nothing.
+
+## Exam and pass chance
+
+The simulation follows the real test: 45 questions in 45 minutes, 5 of them about values; passing needs 36 right overall and 4 of the 5 values questions. Exam answers are `practice`: they count for statistics, not for the schedule. The pass chance on the home screen is computed, not guessed: each question's chance of being remembered now (FSRS retrievability; 25 % for one never seen, the odds of guessing among four), and the exact chance of meeting both pass rules over the random draw of questions (each question with its own chance, drawn without replacement), not an average per kind.
+
+## Design
+
+Dannebrog red on warm ivory, warm near-black in the dark, following the system unless chosen. Manrope for the interface, Fraunces for questions and explanations, both bundled on every platform (no font CDN). Home: a red band with the day's work and one button; streak and pass chance; the tracks. A floating tab bar with the exam as its own red button. Right and wrong always carry an icon and a label, not only a colour. Signed off on the canvas in December 2026.
+
+## "Sidder" means learned
+
+A question counts as known ("sidder") once FSRS gives it 21 days of stability or more; answered right once is "i gang" (started). Calling a question known after one right answer would make the progress bar flatter the work.
+
+## Local data
+
+The 3.0 app stores its log in a new file (`dansk3.db` on Android, IndexedDB `dansk3` on the web), versioned with additive-only migrations like Kanjiskole. The 2.x app's `dansk.db` is only ever read, by the one-time import, so a failed import leaves it intact and can run again.
+
+## Answer order
+
+The options of a question are shuffled every time it is shown, so a position can't be learned instead of the answer.
+
+## The web switch waits for sync
+
+On the web, 2.x progress lives only in Supabase. The one-time local import there carries the history only; the progress comes over when you sign in, from the sync step, which seeds cards independently of the local import (same deterministic ids, so it is idempotent). So `dansk.lenagibson.eu` moves to 3.0 only once sync has shipped: before that, a web learner would start with every card new.

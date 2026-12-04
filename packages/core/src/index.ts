@@ -2,6 +2,7 @@
 export * from "./cards.ts";
 export * from "./day.ts";
 export * from "./events.ts";
+export * from "./exam.ts";
 export * from "./judge.ts";
 export * from "./language.ts";
 export * from "./migrate.ts";
