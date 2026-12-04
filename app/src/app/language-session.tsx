@@ -1,7 +1,7 @@
 // A language session: due words shuffled, new words (in the deck's order) spread among them, each new word checked
 // once more after its first right answer, misses back a few cards later. Each word is shown in a different sentence
 // from the one it was last reviewed in. ?more=1 adds ten new words beyond the day's target.
-import { afterAnswer, clozeContext, interleave, isWordKey, pickCloze, remaining, streak, type DeckWord, type Item, type Verdict } from "@dansk/core";
+import { afterAnswer, clozeContext, interleave, isStarted, isWordKey, pickCloze, remaining, streak, type DeckWord, type Item, type Verdict } from "@dansk/core";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
@@ -75,8 +75,9 @@ export default function LanguageSession() {
 
   const left = remaining(queue);
   const done = Math.max(0, total - left);
-  // A word met for the first time is always multiple choice: typing a word you've never seen is guessing.
-  const typed = s.langMode === "typed" && !(item.fresh && !item.check);
+  // A word never answered before is multiple choice: typing a word you've never seen is guessing. Once it has been
+  // shown (answered right or wrong), typed mode types it, retries included.
+  const typed = s.langMode === "typed" && isStarted(cards.get(item.k));
   const kind = item.check ? t.quiz.again : item.fresh ? t.quiz.fresh : t.quiz.review;
   const final = (ok: boolean) => queue.length === 1 && ok && !(item.fresh && !item.check);
 
@@ -106,12 +107,14 @@ function Showing({ word, lastContext, typed, answered, onAnswer, after }: {
   after: (ok: boolean) => ReactNode;
 }) {
   const [cloze] = useState(() => pickCloze(DECK, word, lastContext, Math.random));
+  // Fixed for this showing: answering starts the card, which mustn't switch the view to typing mid-answer.
+  const [asTyped] = useState(typed);
   const [ok, setOk] = useState(false);
   const parts = clozeParts(cloze);
   const context = clozeContext(DECK, cloze);
   const done = (right: boolean, given: string, ex: string, ms: number) => { setOk(right); onAnswer(right, given, ex, ms, context); };
   const card = <WordCard lemma={word.l} gloss={word.g} sentence={parts.sentence} />;
-  if (typed) {
+  if (asTyped) {
     return (
       <View style={{ gap: 14 }}>
         <Sentence before={parts.before} after={parts.after} answer={parts.answer} shown={answered} />
